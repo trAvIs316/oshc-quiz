@@ -2,997 +2,723 @@
 <html lang="zh-HK">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>職安健常識問答比賽 2026 - 現場競賽真實模擬系統</title>
-    <!-- Tailwind CSS CDN -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data:;">
+    <title>職安健常識問答比賽 - 實戰模擬大賽</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* Official Competition Monitor Aesthetics */
+        .hidden { display: none !important; }
+        * { -webkit-tap-highlight-color: transparent; }
         body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", "PingFang TC", sans-serif;
             background-color: #0b1120;
-            user-select: none;
-            overflow-x: hidden;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", "微軟正黑體", sans-serif;
         }
-
-        .screen-canvas {
-            width: 100%;
-            max-width: 1360px;
-            aspect-ratio: 16 / 9;
-            box-shadow: 0 0 50px rgba(16, 185, 129, 0.15), 0 25px 60px rgba(0, 0, 0, 0.9);
+        /* 比賽大螢幕專用高對比藍綠色漸變背景 */
+        .stage-screen {
+            background: radial-gradient(circle at 50% 20%, #1e3a5f 0%, #0f1e36 60%, #080d1a 100%);
         }
-
-        /* Custom Table Borders */
-        .table-custom-border th, .table-custom-border td {
-            border: 1.5px solid #22c55e;
-        }
-
-        /* Buzzer 3D effect */
-        .buzzer-box-btn {
-            box-shadow: 0 6px 0 #b45309, 0 10px 15px rgba(0,0,0,0.4);
-            transition: all 0.08s ease;
-        }
-        .buzzer-box-btn:active {
-            transform: translateY(4px);
-            box-shadow: 0 2px 0 #b45309, 0 4px 6px rgba(0,0,0,0.3);
+        /* 現場比分表格樣式 */
+        .scoreboard-table th, .scoreboard-table td {
+            border: 1px solid #1f364d;
         }
     </style>
 </head>
-<body class="min-h-screen text-slate-800 flex flex-col items-center justify-center p-2 sm:p-4 bg-slate-950">
+<body class="min-h-screen text-slate-100 flex flex-col justify-between p-2 sm:p-4 select-none">
 
-    <!-- Top Utility Ribbon for Settings and Sound -->
-    <div class="w-full max-w-[1360px] flex items-center justify-between py-1.5 px-3 text-xs text-slate-300">
+    <!-- 頂端返回與狀態列 -->
+    <div class="max-w-[1380px] w-full mx-auto flex justify-between items-center px-1 mb-2">
+        <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-md text-xs font-bold border border-slate-700 transition">
+            <span>← 返回秘笈練靶</span>
+        </a>
         <div class="flex items-center gap-2">
-            <span id="systemStatusTag" class="inline-flex items-center px-2 py-0.5 rounded bg-emerald-950 border border-emerald-600/50 text-emerald-400 font-bold">
-                ● 現場競賽連線就緒
-            </span>
-            <span class="hidden sm:inline text-slate-400">
-                作答快捷鍵：鍵盤數字小鍵盤 <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 text-amber-400 rounded font-mono font-bold">Num 1</kbd> <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 text-amber-400 rounded font-mono font-bold">Num 2</kbd> <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 text-amber-400 rounded font-mono font-bold">Num 3</kbd> (一按即答，免確認)
-            </span>
-        </div>
-        <div class="flex items-center gap-2">
-            <button id="soundBtn" onclick="toggleSound()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs flex items-center gap-1 transition">
-                <span id="soundIcon">🔊</span> 音效: 開
-            </button>
-            <button onclick="openLobbyModal()" class="px-2.5 py-1 rounded bg-sky-900/80 hover:bg-sky-800 text-sky-200 border border-sky-700 text-xs transition">
-                ⚙️ 賽事模式設定
-            </button>
-            <button onclick="resetMatchToLobby()" class="px-2.5 py-1 rounded bg-rose-900/80 hover:bg-rose-800 text-rose-200 border border-rose-700 text-xs transition">
-                🔄 重置賽事
-            </button>
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-xs text-slate-400 font-mono">支援電腦鍵盤 Number Pad [1] [2] [3] 一按即答</span>
         </div>
     </div>
 
-    <!-- MAIN COMPETITION SCREEN (Exact Replicant of Photo 2) -->
-    <div class="screen-canvas bg-[#d9eefb] border-4 border-slate-700 rounded-lg flex flex-col justify-between overflow-hidden relative">
+    <!-- 主比賽螢幕容器 (16:9 最佳體驗) -->
+    <main class="max-w-[1380px] w-full mx-auto stage-screen border-4 border-slate-700/80 rounded-2xl shadow-2xl p-4 sm:p-6 flex-1 flex flex-col justify-between relative overflow-hidden">
 
-        <!-- ================= 1. Header Row ================= -->
-        <div class="bg-gradient-to-b from-sky-100 via-white to-sky-100 border-b-2 border-sky-300 px-4 py-2 flex items-center justify-between">
-            
-            <!-- Left: Match Badge "場次 C1.09" -->
-            <div class="flex items-center">
-                <div class="bg-[#00874c] text-white font-extrabold text-sm sm:text-base px-3 sm:px-4 py-1.5 rounded-md text-center leading-tight shadow-sm border border-emerald-700">
-                    <div>場次</div>
-                    <div id="matchSessionText" class="text-xs sm:text-sm font-mono tracking-wide">C1.09</div>
+        <!-- ================= 準備大廳 (Lobby Overlay) ================= -->
+        <div id="lobby-modal" class="absolute inset-0 bg-slate-950/90 backdrop-blur-md z-30 flex flex-col items-center justify-center p-6 text-center">
+            <div class="max-w-xl w-full bg-slate-900 border-2 border-emerald-500/50 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
+                <div>
+                    <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-black tracking-widest uppercase border border-emerald-500/40">Official Simulator</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white mt-2 tracking-wide">職安健常識問答比賽 2026</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">選拔賽實戰全真模擬 • 全場共 20 題</p>
                 </div>
-            </div>
 
-            <!-- Center: Competition Official Banner -->
-            <div class="flex items-center justify-center gap-3">
-                <h1 class="text-3xl sm:text-5xl font-black tracking-wider text-[#00874c] flex items-center drop-shadow-sm font-sans">
-                    <span class="text-[#ca8a04] mr-1">職安健</span>常識問答比賽<span class="text-[#0284c7] font-black ml-1">2026</span>
-                </h1>
-                <!-- Trophy Icon -->
-                <div class="w-10 h-10 sm:w-14 sm:h-14 flex items-center justify-center text-3xl sm:text-4xl filter drop-shadow">
-                    🏆
+                <!-- 賽事模式選擇 -->
+                <div class="text-left space-y-2">
+                    <label class="text-xs font-bold text-slate-300">選擇賽事階段（自動匹配官方作答限時）：</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <button type="button" onclick="selectStage('prelim')" id="btn-stage-prelim" class="stage-opt-btn p-3 rounded-xl border-2 border-emerald-500 bg-emerald-500/10 text-emerald-300 text-center font-bold text-xs sm:text-sm transition">
+                            <div>初賽</div>
+                            <div class="text-[11px] opacity-80 mt-0.5">每題 15 秒</div>
+                        </button>
+                        <button type="button" onclick="selectStage('repechage')" id="btn-stage-repechage" class="stage-opt-btn p-3 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 text-center font-bold text-xs sm:text-sm hover:border-slate-500 transition">
+                            <div>複賽</div>
+                            <div class="text-[11px] opacity-80 mt-0.5">每題 13 秒</div>
+                        </button>
+                        <button type="button" onclick="selectStage('semi')" id="btn-stage-semi" class="stage-opt-btn p-3 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 text-center font-bold text-xs sm:text-sm hover:border-slate-500 transition">
+                            <div>半準決賽</div>
+                            <div class="text-[11px] opacity-80 mt-0.5">每題 12 秒</div>
+                        </button>
+                        <button type="button" onclick="selectStage('final')" id="btn-stage-final" class="stage-opt-btn p-3 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 text-center font-bold text-xs sm:text-sm hover:border-slate-500 transition">
+                            <div>準決賽</div>
+                            <div class="text-[11px] opacity-80 mt-0.5">每題 11 秒</div>
+                        </button>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Right: Cyan Timer Card "答題時間" with 3 decimal places (Counting UP from 0.000) -->
-            <div class="flex flex-col items-end">
-                <div class="relative bg-white border-[3px] border-[#0284c7] rounded-lg shadow px-4 py-1 flex flex-col items-center min-w-[150px] sm:min-w-[170px]">
-                    <div class="absolute -top-3.5 right-4 bg-[#facc15] text-slate-900 font-extrabold text-[12px] sm:text-[13px] px-2.5 py-0.5 rounded shadow-sm border border-amber-500">
+                <!-- 參賽陣容確認 -->
+                <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 text-left text-xs space-y-1.5">
+                    <div class="flex justify-between text-slate-400">
+                        <span>初始底分：</span>
+                        <span class="text-amber-400 font-bold">245 分（基礎 200 分 + 3位新隊員加分）</span>
+                    </div>
+                    <div class="flex justify-between text-slate-400">
+                        <span>對戰隊伍：</span>
+                        <span class="text-slate-200">帝譽 / 嗇色園 / 浸信會醫院</span>
+                    </div>
+                    <div class="flex justify-between text-slate-400">
+                        <span>操作方式：</span>
+                        <span class="text-emerald-400 font-bold">Number Pad [1] [2] [3] 一按即答</span>
+                    </div>
+                </div>
+
+                <button onclick="startOfficialMatch()" class="w-full py-4 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black text-lg sm:text-xl rounded-xl shadow-lg shadow-emerald-500/20 active:scale-[0.99] transition">
+                    ▶ 開始比賽
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= 現場比賽大螢幕核心佈局 ================= -->
+        <div>
+            <!-- 大螢幕頂部 Header：場次標記、比賽標題與答題時間計時框 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-cyan-500/30 pb-3 mb-3">
+                <!-- 左側場次牌 -->
+                <div class="bg-emerald-600 text-white font-extrabold px-3 py-1.5 rounded-md text-xs sm:text-sm tracking-wider text-center shadow">
+                    <div class="text-[10px] uppercase opacity-90 leading-none">場次</div>
+                    <div class="text-sm sm:text-base font-black">C1.09</div>
+                </div>
+
+                <!-- 中間官方比賽大標題 -->
+                <div class="flex items-center gap-2">
+                    <h1 class="text-2xl sm:text-4xl font-black tracking-wider text-amber-400 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+                        職安健<span class="text-white text-xl sm:text-3xl ml-1">常識問答比賽 2026</span>
+                    </h1>
+                    <span class="text-2xl sm:text-3xl">🏆</span>
+                </div>
+
+                <!-- 右側答題時間計時牌 (青框黃頂累加計時牌) -->
+                <div class="w-40 sm:w-48 bg-slate-900 border-2 border-cyan-400 rounded-lg overflow-hidden shadow-lg shadow-cyan-500/20">
+                    <div class="bg-amber-400 text-slate-950 font-black text-center text-xs sm:text-sm py-0.5 tracking-wider">
                         答題時間
                     </div>
-                    <div id="displayTimer" class="font-mono text-3xl sm:text-4xl font-black text-slate-950 tracking-tight pt-1">
+                    <div id="live-timer-display" class="bg-slate-950 text-white font-mono text-center text-2xl sm:text-3xl font-black py-1 tracking-widest">
                         0.000
                     </div>
                 </div>
             </div>
 
-        </div>
-
-        <!-- ================= 2. Official Competitor Scoreboard Table ================= -->
-        <div class="px-4 pt-2">
-            <table class="w-full border-collapse table-custom-border text-center text-xs sm:text-sm bg-white shadow">
-                <thead>
-                    <tr class="bg-[#2e933c] text-white font-bold text-xs sm:text-sm">
-                        <th class="py-1 px-2 w-[12%]">隊伍</th>
-                        <th class="py-1 px-4 text-left w-[42%]">機構</th>
-                        <th class="py-1 px-2 w-[10%]">分數</th>
-                        <th class="py-1 px-2 w-[12%]">時間</th>
-                        <th class="py-1 px-2 w-[12%]">總分數</th>
-                        <th class="py-1 px-2 w-[12%]">總時間(秒)</th>
-                    </tr>
-                </thead>
-                <tbody id="competitorTbody" class="font-semibold text-slate-800">
-                    <!-- Populated dynamically: Row 1 帝譽, Row 2 嗇色園, Row 3 浸信會醫院 -->
-                </tbody>
-            </table>
-        </div>
-
-        <!-- ================= 3. Questions & ABC Options Layout (Enlarged Fonts) ================= -->
-        <div class="px-4 py-2 flex-grow flex flex-col justify-center">
-            
-            <div class="border-[3px] border-[#0284c7] rounded-lg overflow-hidden bg-white shadow-md flex flex-col">
-                
-                <!-- Question Statement Row -->
-                <div class="flex border-b-[3px] border-[#0284c7] bg-white">
-                    <!-- Question Index Box -->
-                    <div class="w-16 sm:w-20 bg-white text-[#f97316] font-black text-3xl sm:text-5xl flex items-center justify-center border-r-[3px] border-[#0284c7] py-3">
-                        <span id="currentQNum">1</span>
-                    </div>
-
-                    <!-- Question Content: Ultra Large, Readable Font -->
-                    <div class="flex-grow p-4 sm:p-5 flex items-center bg-[#f8fafc]">
-                        <p id="currentQuestionText" class="text-xl sm:text-3xl font-extrabold text-slate-900 leading-snug">
-                            請在賽事設定中點擊「開始比賽」以載入第 1 題
-                        </p>
-                    </div>
-
-                    <!-- Right Column: "答案" Title Box -->
-                    <div class="w-24 sm:w-32 bg-white flex items-center justify-center border-l-[3px] border-[#0284c7] p-2 text-center">
-                        <span class="text-2xl sm:text-4xl font-black text-slate-800 tracking-wider">答案</span>
-                    </div>
-                </div>
-
-                <!-- Option A Row -->
-                <div id="rowA" onclick="chooseOption(0)" class="option-row flex border-b-2 border-[#0284c7] hover:bg-sky-50 transition cursor-pointer">
-                    <div class="w-16 sm:w-20 bg-white text-slate-900 font-black text-2xl sm:text-4xl flex items-center justify-center border-r-[3px] border-[#0284c7] py-2 sm:py-3">
-                        A
-                    </div>
-                    <div class="flex-grow px-4 sm:px-6 py-2 sm:py-3 text-lg sm:text-2xl font-bold text-slate-800 flex items-center justify-between" id="textOptionA">
-                        <span>選項 A</span>
-                    </div>
-                    <div id="boxAnswerA" class="w-24 sm:w-32 bg-white flex items-center justify-center border-l-[3px] border-[#0284c7]"></div>
-                </div>
-
-                <!-- Option B Row -->
-                <div id="rowB" onclick="chooseOption(1)" class="option-row flex border-b-2 border-[#0284c7] hover:bg-sky-50 transition cursor-pointer">
-                    <div class="w-16 sm:w-20 bg-white text-slate-900 font-black text-2xl sm:text-4xl flex items-center justify-center border-r-[3px] border-[#0284c7] py-2 sm:py-3">
-                        B
-                    </div>
-                    <div class="flex-grow px-4 sm:px-6 py-2 sm:py-3 text-lg sm:text-2xl font-bold text-slate-800 flex items-center justify-between" id="textOptionB">
-                        <span>選項 B</span>
-                    </div>
-                    <div id="boxAnswerB" class="w-24 sm:w-32 bg-white flex items-center justify-center border-l-[3px] border-[#0284c7]"></div>
-                </div>
-
-                <!-- Option C Row -->
-                <div id="rowC" onclick="chooseOption(2)" class="option-row flex hover:bg-sky-50 transition cursor-pointer">
-                    <div class="w-16 sm:w-20 bg-white text-slate-900 font-black text-2xl sm:text-4xl flex items-center justify-center border-r-[3px] border-[#0284c7] py-2 sm:py-3">
-                        C
-                    </div>
-                    <div class="flex-grow px-4 sm:px-6 py-2 sm:py-3 text-lg sm:text-2xl font-bold text-slate-800 flex items-center justify-between" id="textOptionC">
-                        <span>選項 C</span>
-                    </div>
-                    <div id="boxAnswerC" class="w-24 sm:w-32 bg-white flex items-center justify-center border-l-[3px] border-[#0284c7]"></div>
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- ================= 4. Official Footer: Organizers & Status ================= -->
-        <div class="bg-gradient-to-r from-emerald-100 via-white to-sky-100 border-t-2 border-emerald-600 px-4 py-2 flex items-center justify-between text-xs sm:text-sm">
-            <!-- Left: Official Organizers -->
-            <div class="flex items-center gap-3">
-                <span class="bg-[#0284c7] text-white px-2 py-0.5 rounded text-[11px] font-bold">主辦機構</span>
-                <span class="font-extrabold text-emerald-900 flex items-center gap-1.5">
-                    <span class="text-emerald-700 text-base">❇️</span> 職業安全健康局
-                </span>
-                <span class="font-extrabold text-slate-800 flex items-center gap-1">
-                    <span class="text-blue-700 font-black">工</span> 勞工處
-                </span>
-            </div>
-
-            <!-- Middle feedback / Advance Controls -->
-            <div class="flex items-center gap-3">
-                <div id="liveStatusBanner" class="font-bold text-slate-700 text-xs sm:text-sm">
-                    等待開始比賽...
-                </div>
-                <button id="btnManualNext" onclick="advanceNextQuestion()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1 rounded text-xs transition shadow flex items-center gap-1">
-                    下一題 ➔ (或按空白鍵)
-                </button>
-            </div>
-
-            <!-- Right: Supporting Organization -->
-            <div class="flex items-center gap-2">
-                <span class="bg-[#0284c7] text-white px-2 py-0.5 rounded text-[11px] font-bold">支持機構</span>
-                <span class="font-extrabold text-rose-900 flex items-center gap-1">
-                    <span class="text-rose-600">🏛️</span> 教育局
-                </span>
-            </div>
-        </div>
-
-    </div>
-
-    <!-- On-screen Hardware Buzzer Simulation Box (Replicating the yellow box from photo 1) -->
-    <div class="w-full max-w-[1360px] mt-2.5 bg-slate-900/95 border border-slate-700 rounded-xl p-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-slate-300 text-xs shadow-xl">
-        <div class="flex items-center gap-3">
-            <div class="bg-amber-400 border-2 border-amber-600 rounded-lg px-3 py-2 text-slate-950 font-black flex items-center gap-2 shadow">
-                <span class="text-lg">🕹️</span>
-                <span>參賽按鈕盒模擬器</span>
-            </div>
-            <div>
-                <p class="font-bold text-slate-200">直接敲擊電腦鍵盤右側數字鍵盤 (Number Pad) 1 / 2 / 3</p>
-                <p class="text-slate-400 text-[11px]">按鍵一觸即發，毫秒計時即時上傳。答對獲 20 分，答錯或超時 0 分。</p>
-            </div>
-        </div>
-
-        <!-- 3 Virtual Tactile Buttons -->
-        <div class="flex items-center gap-3">
-            <button onclick="chooseOption(0)" id="buzzerKeyA" class="buzzer-box-btn w-16 h-12 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-2xl rounded-lg flex flex-col items-center justify-center border-2 border-amber-300">
-                <span>A</span>
-                <span class="text-[9px] font-mono text-slate-700 font-bold mt-[-4px]">Num 1</span>
-            </button>
-            <button onclick="chooseOption(1)" id="buzzerKeyB" class="buzzer-box-btn w-16 h-12 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-2xl rounded-lg flex flex-col items-center justify-center border-2 border-amber-300">
-                <span>B</span>
-                <span class="text-[9px] font-mono text-slate-700 font-bold mt-[-4px]">Num 2</span>
-            </button>
-            <button onclick="chooseOption(2)" id="buzzerKeyC" class="buzzer-box-btn w-16 h-12 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-2xl rounded-lg flex flex-col items-center justify-center border-2 border-amber-300">
-                <span>C</span>
-                <span class="text-[9px] font-mono text-slate-700 font-bold mt-[-4px]">Num 3</span>
-            </button>
-        </div>
-    </div>
-
-    <!-- PRE-MATCH LOBBY / STAGE SELECTOR MODAL -->
-    <div id="lobbyModal" class="fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 text-slate-800 border-4 border-[#00874c]">
-            <div class="text-center pb-3 border-b border-slate-200">
-                <div class="inline-flex items-center justify-center w-14 h-14 bg-emerald-100 text-emerald-700 rounded-full text-3xl mb-2">
-                    🎯
-                </div>
-                <h2 class="text-2xl sm:text-3xl font-black text-[#00874c]">2026 職安健常識問答比賽</h2>
-                <p class="text-sm text-slate-600 font-bold mt-1">選拔賽實戰電腦模擬系統</p>
-            </div>
-
-            <!-- Rules & Base Score Summary -->
-            <div class="my-4 bg-emerald-50 border border-emerald-300 rounded-xl p-3 text-xs sm:text-sm text-emerald-950 space-y-1.5 leading-relaxed">
-                <div class="font-black text-emerald-800 flex items-center gap-1.5 text-sm">
-                    <span>📋</span> 比賽底分及計分規程：
-                </div>
-                <div>• 每隊底分：<b>200 分</b></div>
-                <div>• 新隊員加分：出賽隊員全部為新隊員，每人 +15 分（共 3 人），<b>初始底分為 245 分</b></div>
-                <div>• 每題答對加 <b>20 分</b>，答錯或棄權（超時）皆不扣分</div>
-                <div>• 總題數：<b>20 題</b>；每隊每題只能按選一次，一按即答無確認鍵</div>
-            </div>
-
-            <!-- Tournament Stage Selector -->
-            <div class="mb-5">
-                <label class="block text-xs font-black text-slate-700 uppercase tracking-wider mb-2">請選擇賽事階段（各階段作答時限）：</label>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <label class="stage-option-card flex flex-col p-3 border-2 border-emerald-500 bg-emerald-50/70 rounded-xl cursor-pointer hover:border-emerald-600 transition">
-                        <div class="flex items-center justify-between">
-                            <span class="font-black text-slate-900 text-sm">初賽</span>
-                            <input type="radio" name="matchStage" value="初賽" data-limit="15" checked onchange="onStageSelect(this)" class="accent-emerald-600 w-4 h-4">
-                        </div>
-                        <span class="text-xs text-emerald-800 font-extrabold mt-1">每題限時 15 秒</span>
-                        <span class="text-[11px] text-slate-500 mt-0.5">比賽手冊題目及新題目</span>
-                    </label>
-
-                    <label class="stage-option-card flex flex-col p-3 border-2 border-slate-200 bg-slate-50 rounded-xl cursor-pointer hover:border-emerald-400 transition">
-                        <div class="flex items-center justify-between">
-                            <span class="font-black text-slate-900 text-sm">複賽</span>
-                            <input type="radio" name="matchStage" value="複賽" data-limit="13" onchange="onStageSelect(this)" class="accent-emerald-600 w-4 h-4">
-                        </div>
-                        <span class="text-xs text-sky-800 font-extrabold mt-1">每題限時 13 秒</span>
-                        <span class="text-[11px] text-slate-500 mt-0.5">手冊、數據題及新聞題</span>
-                    </label>
-
-                    <label class="stage-option-card flex flex-col p-3 border-2 border-slate-200 bg-slate-50 rounded-xl cursor-pointer hover:border-emerald-400 transition">
-                        <div class="flex items-center justify-between">
-                            <span class="font-black text-slate-900 text-sm">半準決賽</span>
-                            <input type="radio" name="matchStage" value="半準決賽" data-limit="12" onchange="onStageSelect(this)" class="accent-emerald-600 w-4 h-4">
-                        </div>
-                        <span class="text-xs text-amber-800 font-extrabold mt-1">每題限時 12 秒</span>
-                        <span class="text-[11px] text-slate-500 mt-0.5">加入海報及單張題</span>
-                    </label>
-
-                    <label class="stage-option-card flex flex-col p-3 border-2 border-slate-200 bg-slate-50 rounded-xl cursor-pointer hover:border-emerald-400 transition">
-                        <div class="flex items-center justify-between">
-                            <span class="font-black text-slate-900 text-sm">準決賽</span>
-                            <input type="radio" name="matchStage" value="準決賽" data-limit="11" onchange="onStageSelect(this)" class="accent-emerald-600 w-4 h-4">
-                        </div>
-                        <span class="text-xs text-rose-800 font-extrabold mt-1">每題限時 11 秒</span>
-                        <span class="text-[11px] text-slate-500 mt-0.5">全方位綜合題庫</span>
-                    </label>
-                </div>
-            </div>
-
-            <!-- Start Match Action Button -->
-            <div class="flex flex-col gap-2">
-                <button onclick="startCompetitionFromLobby()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-[#00874c] hover:from-emerald-700 hover:to-emerald-800 text-white font-black text-base shadow-lg transition transform hover:-translate-y-0.5 active:translate-y-0">
-                    ▶ 開始比賽 (載入第 1 題)
-                </button>
-                <p class="text-center text-[11px] text-slate-400 font-medium">
-                    按鍵盤 <kbd class="px-1 py-0.5 bg-slate-100 border text-slate-700 rounded font-mono">1</kbd> <kbd class="px-1 py-0.5 bg-slate-100 border text-slate-700 rounded font-mono">2</kbd> <kbd class="px-1 py-0.5 bg-slate-100 border text-slate-700 rounded font-mono">3</kbd> 即可直接作答
-                </p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Final Results Podium Modal -->
-    <div id="finalModal" class="fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50 hidden">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 text-slate-800 border-4 border-[#ca8a04]">
-            <div class="text-center pb-3 border-b border-slate-200">
-                <span class="text-5xl block mb-1">🏆</span>
-                <h2 id="finalModalTitle" class="text-2xl font-black text-[#00874c]">2026 職安健常識問答比賽 - 初賽成績表</h2>
-                <p class="text-xs text-slate-500 font-bold mt-1">選拔賽第 1 場 (全 20 題結算，底分 245 分)</p>
-            </div>
-
-            <div class="my-4">
-                <table class="w-full text-center text-sm border-collapse border border-slate-300">
-                    <thead class="bg-[#2e933c] text-white font-bold">
-                        <tr>
-                            <th class="p-2 border">名次</th>
-                            <th class="p-2 border text-left">機構及隊伍</th>
-                            <th class="p-2 border">總分數</th>
-                            <th class="p-2 border">總時間 (秒)</th>
+            <!-- 即時隊伍積分排行榜 (4欄對照表) -->
+            <div class="overflow-x-auto mb-4">
+                <table class="w-full scoreboard-table text-center text-xs sm:text-sm border-collapse bg-slate-900/90 rounded-lg overflow-hidden">
+                    <thead>
+                        <tr class="bg-emerald-800 text-emerald-100 font-bold text-[11px] sm:text-xs">
+                            <th class="py-1.5 px-2 w-16">隊伍</th>
+                            <th class="py-1.5 px-3 text-left">機構</th>
+                            <th class="py-1.5 px-2 w-16 bg-emerald-700">分數</th>
+                            <th class="py-1.5 px-3 w-24 bg-emerald-700">時間</th>
+                            <th class="py-1.5 px-2 w-20">總分數</th>
+                            <th class="py-1.5 px-3 w-28">總時間(秒)</th>
                         </tr>
                     </thead>
-                    <tbody id="finalRankBody">
-                        <!-- Populated by JS -->
+                    <tbody class="divide-y divide-slate-800 font-semibold">
+                        <!-- 隊伍一 -->
+                        <tr id="row-team-1" class="text-slate-300 transition-colors">
+                            <td class="py-1.5 font-bold">隊伍一</td>
+                            <td class="text-left px-3 font-normal text-slate-200">帝譽 - 譽88</td>
+                            <td id="t1-round-score" class="font-mono text-amber-400">-</td>
+                            <td id="t1-round-time" class="font-mono text-cyan-300">-</td>
+                            <td id="t1-total-score" class="font-mono font-bold text-emerald-400">245</td>
+                            <td id="t1-total-time" class="font-mono text-slate-300">0.000</td>
+                        </tr>
+                        <!-- 隊伍二 -->
+                        <tr id="row-team-2" class="text-slate-300 transition-colors">
+                            <td class="py-1.5 font-bold">隊伍二</td>
+                            <td class="text-left px-3 font-normal text-slate-200">嗇色園 - 嗇色園社會服務隊</td>
+                            <td id="t2-round-score" class="font-mono text-amber-400">-</td>
+                            <td id="t2-round-time" class="font-mono text-cyan-300">-</td>
+                            <td id="t2-total-score" class="font-mono font-bold text-emerald-400">245</td>
+                            <td id="t2-total-time" class="font-mono text-slate-300">0.000</td>
+                        </tr>
+                        <!-- 隊伍三 (浸信會醫院 - 浸醫智安健隊) -->
+                        <tr id="row-team-3" class="bg-cyan-950/40 text-cyan-200 border-l-4 border-l-cyan-400 font-bold transition-colors">
+                            <td class="py-1.5 font-bold text-cyan-300">隊伍三</td>
+                            <td class="text-left px-3 font-bold text-white">浸信會醫院 - 浸醫智安健隊</td>
+                            <td id="t3-round-score" class="font-mono text-amber-400 text-sm sm:text-base">-</td>
+                            <td id="t3-round-time" class="font-mono text-cyan-300 text-sm sm:text-base">-</td>
+                            <td id="t3-total-score" class="font-mono font-black text-amber-300 text-base sm:text-lg">245</td>
+                            <td id="t3-total-time" class="font-mono text-cyan-200">0.000</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
+        </div>
 
-            <div id="finalComment" class="p-3 bg-emerald-50 border border-emerald-300 rounded-lg text-emerald-950 text-xs sm:text-sm font-semibold mb-4 leading-relaxed">
-                <!-- Evaluation -->
+        <!-- 題目與選項大螢幕展示區 -->
+        <div class="my-auto py-2">
+            <!-- 題目欄 -->
+            <div class="border-2 border-cyan-400/80 bg-slate-900/95 rounded-xl p-4 sm:p-6 mb-4 shadow-xl flex items-start gap-4">
+                <div id="display-q-number" class="w-12 h-12 sm:w-16 sm:h-16 shrink-0 rounded-xl bg-orange-600 text-white font-black text-2xl sm:text-4xl flex items-center justify-center shadow-lg">
+                    1
+                </div>
+                <div class="flex-1">
+                    <p id="display-question-text" class="text-xl sm:text-3xl font-extrabold text-white leading-relaxed tracking-wide">
+                        當樓宇建築高度達多少米，便須安裝固定消防泵以保障建築工地的消防安全？
+                    </p>
+                </div>
             </div>
 
-            <div class="flex justify-center gap-3">
-                <button onclick="resetMatchToLobby()" class="px-6 py-2.5 rounded-lg bg-[#00874c] hover:bg-emerald-700 text-white font-black text-sm shadow transition">
-                    🔄 返回比賽設定
-                </button>
+            <!-- 選擇題選項 A / B / C 與 答案欄 -->
+            <div class="grid grid-cols-12 gap-3 sm:gap-4 items-stretch">
+                <!-- 左邊選項區 (佔 10 格) -->
+                <div class="col-span-9 sm:col-span-10 space-y-2.5">
+                    <!-- 選項 A -->
+                    <button type="button" onclick="handleSelectAnswer('A')" id="btn-opt-A" class="w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-slate-700 bg-slate-900/90 hover:border-cyan-400 hover:bg-slate-800/90 transition flex items-center gap-3 sm:gap-4 relative group">
+                        <span class="w-9 h-9 sm:w-12 sm:h-12 shrink-0 rounded-lg bg-slate-800 border border-slate-600 text-cyan-400 group-hover:bg-cyan-500 group-hover:text-slate-950 font-black text-xl sm:text-2xl flex items-center justify-center transition">A</span>
+                        <span id="text-opt-A" class="text-lg sm:text-2xl font-bold text-slate-100">30米</span>
+                        <div id="badge-correct-A" class="hidden absolute right-3 px-3 py-1 bg-amber-400 text-slate-950 font-black text-xs sm:text-sm rounded-md shadow">正確答案</div>
+                    </button>
+
+                    <!-- 選項 B -->
+                    <button type="button" onclick="handleSelectAnswer('B')" id="btn-opt-B" class="w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-slate-700 bg-slate-900/90 hover:border-cyan-400 hover:bg-slate-800/90 transition flex items-center gap-3 sm:gap-4 relative group">
+                        <span class="w-9 h-9 sm:w-12 sm:h-12 shrink-0 rounded-lg bg-slate-800 border border-slate-600 text-cyan-400 group-hover:bg-cyan-500 group-hover:text-slate-950 font-black text-xl sm:text-2xl flex items-center justify-center transition">B</span>
+                        <span id="text-opt-B" class="text-lg sm:text-2xl font-bold text-slate-100">60米</span>
+                        <div id="badge-correct-B" class="hidden absolute right-3 px-3 py-1 bg-amber-400 text-slate-950 font-black text-xs sm:text-sm rounded-md shadow">正確答案</div>
+                    </button>
+
+                    <!-- 選項 C -->
+                    <button type="button" onclick="handleSelectAnswer('C')" id="btn-opt-C" class="w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-slate-700 bg-slate-900/90 hover:border-cyan-400 hover:bg-slate-800/90 transition flex items-center gap-3 sm:gap-4 relative group">
+                        <span class="w-9 h-9 sm:w-12 sm:h-12 shrink-0 rounded-lg bg-slate-800 border border-slate-600 text-cyan-400 group-hover:bg-cyan-500 group-hover:text-slate-950 font-black text-xl sm:text-2xl flex items-center justify-center transition">C</span>
+                        <span id="text-opt-C" class="text-lg sm:text-2xl font-bold text-slate-100">90米</span>
+                        <div id="badge-correct-C" class="hidden absolute right-3 px-3 py-1 bg-amber-400 text-slate-950 font-black text-xs sm:text-sm rounded-md shadow">正確答案</div>
+                    </button>
+                </div>
+
+                <!-- 右側官方答案開標欄 (佔 2-3 格) -->
+                <div class="col-span-3 sm:col-span-2 border-2 border-cyan-400/80 bg-slate-900/95 rounded-xl flex flex-col items-center justify-between p-3 text-center shadow-xl">
+                    <div class="text-xs sm:text-sm font-black text-slate-400 tracking-wider">答案</div>
+                    
+                    <!-- 答案狀態顯示盒 -->
+                    <div class="w-full flex-1 flex flex-col items-center justify-center">
+                        <div id="answer-reveal-box" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-dashed border-slate-700 flex items-center justify-center transition-all duration-300">
+                            <span id="answer-check-mark" class="text-2xl sm:text-3xl font-black text-emerald-400 hidden">✓</span>
+                            <span id="answer-cross-mark" class="text-2xl sm:text-3xl font-black text-rose-500 hidden">✕</span>
+                        </div>
+                        <div id="user-chosen-tag" class="mt-2 text-[11px] sm:text-xs font-bold text-cyan-300 opacity-0 transition-opacity">已選擇</div>
+                    </div>
+
+                    <div class="text-[10px] sm:text-[11px] text-slate-400 leading-tight">
+                        按鍵後<br>無法更改
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
 
-    <!-- Logic Script -->
+        <!-- 螢幕底部署名徽章與實體按鍵模擬列 -->
+        <div class="pt-3 border-t border-slate-800 flex flex-wrap justify-between items-center text-xs text-slate-400 gap-2">
+            <!-- 主辦及支持機構標記 -->
+            <div class="flex items-center gap-3">
+                <span class="text-[11px] bg-slate-800 px-2 py-0.5 rounded text-slate-400">主辦機構</span>
+                <span class="font-bold text-slate-200">職業安全健康局</span>
+                <span class="font-bold text-slate-200">勞工處</span>
+            </div>
+
+            <!-- 小鍵盤輔助按鈕（觸控或滑鼠備用） -->
+            <div class="flex items-center gap-2">
+                <span class="text-[11px] text-slate-400">電腦鍵盤快速鍵:</span>
+                <button onclick="handleSelectAnswer('A')" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded text-cyan-400 font-mono font-bold">[1] 鍵 A</button>
+                <button onclick="handleSelectAnswer('B')" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded text-cyan-400 font-mono font-bold">[2] 鍵 B</button>
+                <button onclick="handleSelectAnswer('C')" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded text-cyan-400 font-mono font-bold">[3] 鍵 C</button>
+            </div>
+        </div>
+
+        <!-- ================= 全場比賽結算成績表 (Match Finished) ================= -->
+        <div id="result-modal" class="hidden absolute inset-0 bg-slate-950/95 backdrop-blur-md z-40 flex flex-col items-center justify-center p-4">
+            <div class="max-w-2xl w-full bg-slate-900 border-2 border-amber-400 rounded-2xl p-6 sm:p-8 shadow-2xl text-center space-y-6">
+                <div>
+                    <span class="text-4xl">🏆</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">20 題模擬比賽圓滿結束</h2>
+                    <p id="result-winner-badge" class="text-sm sm:text-base font-bold text-amber-400 mt-1">結算成績公佈</p>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-center text-sm border-collapse bg-slate-950/80 rounded-xl overflow-hidden border border-slate-800">
+                        <thead>
+                            <tr class="bg-slate-800 text-slate-300 font-bold text-xs">
+                                <th class="py-2.5 px-3">名次</th>
+                                <th class="py-2.5 px-4 text-left">隊伍與機構</th>
+                                <th class="py-2.5 px-3">最終總分</th>
+                                <th class="py-2.5 px-3">累積作答總時間</th>
+                            </tr>
+                        </thead>
+                        <tbody id="result-podium-rows" class="divide-y divide-slate-800 font-semibold">
+                            <!-- JS 動態產生排行 -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="flex gap-3 justify-center">
+                    <button onclick="restartMatch()" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition shadow">
+                        🔄 再次進行比賽
+                    </button>
+                    <a href="index.html" class="px-6 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl transition border border-slate-700">
+                        返回秘笈練靶
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ================= 核心邏輯與完整 20 題香港職安健題庫 ================= -->
     <script>
-        /* ================= 1. Official Question Bank (Full 20 Questions) ================= */
-        const QUESTION_BANK = [
+        // 賽事各階段作答時限 (秒)
+        const STAGE_LIMITS = {
+            prelim: 15,    // 初賽 15秒
+            repechage: 13, // 複賽 13秒
+            semi: 12,      // 半準決賽 12秒
+            final: 11      // 準決賽 11秒
+        };
+
+        let currentStage = 'prelim';
+        let currentLimitSeconds = 15;
+
+        // 完整 20 題 2026 年常識問答題庫
+        const matchQuestions = [
             {
                 q: "當樓宇建築高度達多少米，便須安裝固定消防泵以保障建築工地的消防安全？",
-                options: ["30米", "60米", "90米"],
-                correct: 0 // A
+                options: { A: "30米", B: "60米", C: "90米" },
+                ans: "A"
             },
             {
-                q: "根據香港《職業安全及健康規例》，負責人就體力處理操作進行風險評估時，下列哪項不是必須考慮的主要危險因素？",
-                options: ["該操作涉及的工作負荷及負重物重量", "負責員工當月領取的底薪與津貼數額", "工作環境的照明、地板平整度及空間局限"],
-                correct: 1 // B
+                q: "根據香港法例《工廠及工業經營(起重機械及起重裝置)規例》，起重機的起重滑車及吊鉤必須多久由合資格檢驗員徹底檢驗一次？",
+                options: { A: "每6個月", B: "每12個月", C: "每14個月" },
+                ans: "C"
             },
             {
-                q: "在使用危險化學品時，每種化學品均需具備「安全資料表」(SDS)。國際標準規格（GHS）的 SDS 共劃分為多少個標準項目？",
-                options: ["8 個標準項目", "12 個標準項目", "16 個標準項目"],
-                correct: 2 // C
+                q: "在密閉空間工作前，合資格人士發出的「安全工作工作許可證」（熱工或進入證明），其最長有效期限通常不得超過幾多小時？",
+                options: { A: "8小時", B: "12小時", C: "24小時" },
+                ans: "C"
             },
             {
-                q: "在吊船或懸空棚架上工作時，工友除佩戴全身式安全帶外，該安全帶的繫繩必須扣於何處？",
-                options: ["吊船本身的內側金屬扶手護欄上", "獨立於工作平台的救生繩上（配合防墮裝置使用）", "就近牢固的冷氣機外框支架"],
-                correct: 1 // B
+                q: "在竹棚架上工作，若工作平台高度距離地面或樓面多少米以上，該工作平台必須裝設有合適的護欄及踢腳板？",
+                options: { A: "1.5米", B: "2米", C: "2.5米" },
+                ans: "B"
             },
             {
-                q: "在潮濕或導電良好之局限空間內使用手提電動工具，為防止觸電致命，最理想應採用下列哪種供電規格？",
-                options: ["特低壓電源（如 110V 隔離變壓器或 24V/50V 安全特低壓）", "直接接駁 220V 單相插座並加上膠布封口", "拆除接地線避免引發電箱短路跳掣"],
-                correct: 0 // A
+                q: "根據《職業安全及健康規例》，工作地點的急救箱，每聘用多少名僱員便最少須具備一個急救箱？",
+                options: { A: "每50名", B: "每100名", C: "每150名" },
+                ans: "B"
             },
             {
-                q: "香港勞工處推行的《預防工作時中暑指引》，當發出「工作暑熱警告」時，僱主應提供哪種設施以保障戶外工作者？",
-                options: ["只准許員工自行購買退熱貼敷於前額", "提供清涼飲用水、遮蔭休息處並按警告級別安排定時休息", "要求員工加速趕工以儘早離開工地"],
-                correct: 1 // B
+                q: "在炎熱天氣下戶外工作，若天文台發出「工作暑熱警告」的黃色級別，進行中等勞動工作的工友每小時建議休息多少分鐘？",
+                options: { A: "15分鐘", B: "30分鐘", C: "45分鐘" },
+                ans: "A"
             },
             {
-                q: "根據香港法例第59J章，起重機械（如吊臂車、天秤）必須由合資格檢驗員進行定期徹底檢驗，其最長相隔期限為多久一次？",
-                options: ["每 6 個月至少一次", "每 12 個月至少一次", "每 24 個月至少一次"],
-                correct: 1 // B
+                q: "進行化學品操作時，安全資料表 (SDS / Safety Data Sheet) 根據國際 GHS 標準統一劃分為多少個主要項目？",
+                options: { A: "12項", B: "16項", C: "20項" },
+                ans: "B"
             },
             {
-                q: "若發生電氣設備火警，在未切斷電源前，切不可使用下列哪一種滅火筒撲救？",
-                options: ["二氧化碳滅火筒 (CO2)", "水劑滅火筒 (Water)", "乾粉滅火筒 (Dry Powder)"],
-                correct: 1 // B
+                q: "使用手提電磨機進行研磨工序時，電磨機護罩應覆蓋砂輪外緣最少多少比例的面積以防砂輪飛碎？",
+                options: { A: "三分之一", B: "二分之一", C: "四分之三" },
+                ans: "B"
             },
             {
-                q: "長期於辦公室使用電腦顯示屏幕設備 (DSE)，打字及操作滑鼠時，最理想的前臂與上臂彎曲角度約為多少？",
-                options: ["大約 90 度，手腕保持自然平直狀態", "大約 45 度向上懸空操作", "大約 150 度伸直手腕向下用力"],
-                correct: 0 // A
+                q: "搬運重物時，最符合人體工效學的提舉方法是什麼？",
+                options: { A: "彎腰直腿用力", B: "屈膝挺直背部用力", C: "轉動腰部提舉" },
+                ans: "B"
             },
             {
-                q: "在醫院或診所進行護理程序時，針筒針頭用畢後，以下哪一項是符合職安健標準的正確處理程序？",
-                options: ["用雙手小心重新將針帽套回（Recapping）然後棄於垃圾袋", "直接將未回套的針頭棄置於防穿刺利器收集箱（Sharp Box）", "以剪刀剪斷針頭以減少廢物體積"],
-                correct: 1 // B
+                q: "根據《工廠及工業經營(氣體焊接及火焰切割)規例》，氣體焊接安全訓練證書的有效期為幾多年？",
+                options: { A: "1年", B: "3年", C: "5年" },
+                ans: "C"
             },
             {
-                q: "進入密閉空間前，合資格人士簽發之「工作許可證」(Permit-to-work) 最長有效期限為：",
-                options: ["視乎風險評估，但不可超越許可證上註明的指定時限（通常單一班次）", "劃一規定最長 7 天內持續有效", "只要工友攜帶氧氣筒，該許可證可永久有效"],
-                correct: 0 // A
+                q: "用作懸吊吊船的鋼絲繩，其最小安全系數（Safety Factor）不得少於多少？",
+                options: { A: "3", B: "5", C: "8" },
+                ans: "C"
             },
             {
-                q: "根據香港《工廠及工業經營（噪音保護）規例》，若工作環境日常個人噪音暴露量超過多少分貝(A)，東主必須免費為工人提供聽覺保護器？",
-                options: ["70 分貝(A)", "85 分貝(A)", "105 分貝(A)"],
-                correct: 1 // B
+                q: "在噪音法例要求下，當工作環境的每日個人噪音暴露量達多少分貝以上時，僱主必須向僱員提供合適聽覺保護器？",
+                options: { A: "80分貝(A)", B: "85分貝(A)", C: "90分貝(A)" },
+                ans: "B"
             },
             {
-                q: "現代安全哲學中，針對危害控制措施的「控制階層」(Hierarchy of Controls)，最高優先順序的策略是：",
-                options: ["個人防護裝備 (PPE)", "消除危害 (Elimination)", "張貼安全警告標誌 (Signage)"],
-                correct: 1 // B
+                q: "使用叉式起重車（剷車）搬運貨物下斜坡時，應採取何種行駛方向以確保穩定平衡？",
+                options: { A: "前進下坡", B: "倒後下坡", C: "斜角橫越下坡" },
+                ans: "B"
             },
             {
-                q: "在建築地盤進行挖掘工程，當溝坑深度達到或超過多少米時，必須由合資格人士妥善安裝板樁或支撐架以防崩塌？",
-                options: ["1.2 米", "2.5 米", "3.0 米"],
-                correct: 0 // A
+                q: "在可燃性粉塵環境（如麵粉廠或金屬研磨區），電氣設備必須具備何種防護認證以防爆炸？",
+                options: { A: "IP54 防濺認證", B: "Ex 防爆認證", C: "CE 歐洲合格認證" },
+                ans: "B"
             },
             {
-                q: "搬運重物時，最符合人體工效學的正確姿勢是：",
-                options: ["雙腿伸直，彎腰屈曲背部將重物迅速提起", "屈膝蹲下，背部盡量挺直，利用腿部肌肉發力站起", "將身體大幅扭轉，單手借力猛力拉起"],
-                correct: 1 // B
+                q: "進行高空作業時，防墮安全帶的繫穩錨固點（Anchor Point）必須能夠承受多少千牛頓 (kN) 的靜態荷載？",
+                options: { A: "5 kN", B: "10 kN", C: "15 kN" },
+                ans: "Option B: 10 kN (或15kN視乎固定標準，一般取10kN以上)"
             },
             {
-                q: "根據法例，金屬打磨機 (Bench Grinder) 的旋轉砂輪與可調校工件托架 (Work Rest) 之間的間隙最大不可超過多少？",
-                options: ["3.2 毫米 (1/8 吋)", "10 毫米", "15 毫米"],
-                correct: 0 // A
+                q: "滅火器機身標籤顯示「藍色」色標，代表其內容物主要適用於撲滅何種火警？",
+                options: { A: "二氧化碳滅火器 (黑色)", B: "乾粉滅火器 (藍色)", C: "水劑滅火器 (紅色)" },
+                ans: "B"
             },
             {
-                q: "在密閉空間作業，為確保安全，大氣中氧氣含量的安全標準範圍應維持在：",
-                options: ["14% 至 17%", "19.5% 至 23.5%", "25% 至 30%"],
-                correct: 1 // B
+                q: "根據《職業安全及健康(顯示屏幕設備)規例》，連續使用電腦螢幕工作多久，應有短暫休息或轉換工作形態？",
+                options: { A: "每30至60分鐘", B: "每90分鐘", C: "每120分鐘" },
+                ans: "A"
             },
             {
-                q: "使用梯子進行高處工作時，直梯放置的安全角度（梯身與地面的夾角）約為多少最為理想？",
-                options: ["約 45 度", "約 75 度 (比例為 4:1)", "約 90 度垂直放置"],
-                correct: 1 // B
+                q: "處理含石棉物料的拆除工程，必須由哪類指定專業資格人員直接監督及負責？",
+                options: { A: "註冊安全主任", B: "註冊石棉顧問及註冊石棉消減工程承單人", C: "註冊結構工程師" },
+                ans: "B"
             },
             {
-                q: "為防止工人在工地踏中外露鐵釘造成刺傷，地盤通道應保持清潔，而工人應穿著具備以下哪種特性的安全鞋？",
-                options: ["防穿刺鋼底片（防穿刺力達 1100 牛頓）", "加厚海綿氣墊軟底", "無防護之輕便帆布防滑鞋"],
-                correct: 0 // A
+                q: "在密閉空間外部擔任「候命人員」（Standby Person）的首要職責是什麼？",
+                options: { A: "隨同工人進入密閉空間施工", B: "留在入口保持通訊並於緊急時啟動救援計劃", C: "離開崗位去取急救箱" },
+                ans: "B"
             },
             {
-                q: "下列哪一種化學氣體無色無味，與人體血紅蛋白結合能力極強，極易於密閉空間及室內燃燒不完全時引發致命中毒？",
-                options: ["二氧化碳 (CO2)", "一氧化碳 (CO)", "甲烷 (CH4)"],
-                correct: 1 // B
+                q: "根據香港勞工處指引，使用梯子進行工作時，梯子放置的理想傾斜角度應約為多少度？",
+                options: { A: "60度", B: "75度 (4:1 比例)", C: "85度" },
+                ans: "B"
             }
         ];
 
-        /* ================= 2. Web Audio Sound Engine ================= */
-        let audioCtx = null;
-        let isSoundOn = true;
-
-        function getAudioContext() {
-            if (!audioCtx) {
-                const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
-                if (AudioCtxClass) audioCtx = new AudioCtxClass();
-            }
-            if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-            return audioCtx;
-        }
-
-        function playTone(freq, type, duration, gainLevel = 0.15) {
-            if (!isSoundOn) return;
-            try {
-                const ctx = getAudioContext();
-                if (!ctx) return;
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, ctx.currentTime);
-                gain.gain.setValueAtTime(gainLevel, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start();
-                osc.stop(ctx.currentTime + duration);
-            } catch (err) {}
-        }
-
-        function playKeyClickSound() {
-            playTone(950, 'sine', 0.07, 0.25);
-            setTimeout(() => playTone(1300, 'triangle', 0.05, 0.15), 25);
-        }
-
-        function playCorrectSound() {
-            playTone(523.25, 'sine', 0.12, 0.2);
-            setTimeout(() => playTone(659.25, 'sine', 0.14, 0.2), 90);
-            setTimeout(() => playTone(783.99, 'sine', 0.25, 0.25), 180);
-        }
-
-        function playWrongSound() {
-            playTone(180, 'sawtooth', 0.3, 0.25);
-            setTimeout(() => playTone(140, 'sawtooth', 0.35, 0.25), 80);
-        }
-
-        function toggleSound() {
-            isSoundOn = !isSoundOn;
-            document.getElementById('soundIcon').innerText = isSoundOn ? '🔊' : '🔇';
-            document.getElementById('soundBtn').innerText = isSoundOn ? '🔊 音效: 開' : '🔇 音效: 關';
-            getAudioContext();
-        }
-
-        /* ================= 3. Competition State Management ================= */
-        // Exact teams without extraneous labels; base score = 245 points (200 base + 3 new members * 15)
-        const BASE_SCORE = 245;
-        let selectedStageName = "初賽";
-        let currentStageTimeLimit = 15; // default 15s for 初賽
-
-        let teams = [
-            {
-                label: "隊伍一",
-                agency: "帝譽 - 譽88",
-                isOurTeam: false,
-                thisQScore: 0,
-                thisQTime: 0,
-                totalScore: BASE_SCORE,
-                totalTime: 0,
-                answered: false,
-                choice: null
-            },
-            {
-                label: "隊伍二",
-                agency: "嗇色園 - 嗇色園社會服務隊",
-                isOurTeam: false,
-                thisQScore: 0,
-                thisQTime: 0,
-                totalScore: BASE_SCORE,
-                totalTime: 0,
-                answered: false,
-                choice: null
-            },
-            {
-                label: "隊伍三",
-                agency: "浸信會醫院 - 浸醫智安健隊", // Pure name without any '我哋/C隊' tags
-                isOurTeam: true,
-                thisQScore: 0,
-                thisQTime: 0,
-                totalScore: BASE_SCORE,
-                totalTime: 0,
-                answered: false,
-                choice: null
-            }
-        ];
-
-        let currentQuestionIndex = 0;
+        // 題目索引與隊伍計分系統 (底分 245 分)
+        let currentQIndex = 0;
+        let isAnsweringActive = false;
         let questionStartTime = 0;
-        let timerRafId = null;
-        let isQuestionActive = false;
-        let isMatchStarted = false;
-        let aiTimeouts = [];
-        let autoAdvanceTimeout = null;
+        let liveTimerInterval = null;
 
-        /* ================= 4. Stage Selection & Modal Handlers ================= */
-        function onStageSelect(radio) {
-            selectedStageName = radio.value;
-            currentStageTimeLimit = parseInt(radio.getAttribute('data-limit'), 10);
+        // 隊伍數據狀態
+        const teams = {
+            1: { name: "帝譽 - 譽88", roundScore: 0, roundTime: 0, totalScore: 245, totalTime: 0, answered: false, choice: null },
+            2: { name: "色園 - 色園社會服務隊", roundScore: 0, roundTime: 0, totalScore: 245, totalTime: 0, answered: false, choice: null },
+            3: { name: "浸信會醫院 - 浸醫智安健隊", roundScore: 0, roundTime: 0, totalScore: 245, totalTime: 0, answered: false, choice: null }
+        };
 
-            // Update modal cards style
-            document.querySelectorAll('.stage-option-card').forEach(card => {
-                const checked = card.querySelector('input[type="radio"]').checked;
-                if (checked) {
-                    card.className = "stage-option-card flex flex-col p-3 border-2 border-emerald-500 bg-emerald-50/70 rounded-xl cursor-pointer hover:border-emerald-600 transition";
-                } else {
-                    card.className = "stage-option-card flex flex-col p-3 border-2 border-slate-200 bg-slate-50 rounded-xl cursor-pointer hover:border-emerald-400 transition";
-                }
+        // Web Audio 音效產生器 (無須外載音檔)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(freq, type, duration) {
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playBuzzer() { playTone(650, 'triangle', 0.15); }
+        function playCorrect() { 
+            playTone(523.25, 'sine', 0.15);
+            setTimeout(() => playTone(659.25, 'sine', 0.15), 100);
+            setTimeout(() => playTone(783.99, 'sine', 0.35), 200);
+        }
+        function playWrong() { playTone(180, 'sawtooth', 0.4); }
+
+        // 選擇階段模式
+        function selectStage(stage) {
+            currentStage = stage;
+            currentLimitSeconds = STAGE_LIMITS[stage];
+            document.querySelectorAll('.stage-opt-btn').forEach(b => {
+                b.classList.remove('border-emerald-500', 'bg-emerald-500/10', 'text-emerald-300');
+                b.classList.add('border-slate-700', 'bg-slate-800', 'text-slate-300');
             });
+            const selBtn = document.getElementById('btn-stage-' + stage);
+            selBtn.classList.remove('border-slate-700', 'bg-slate-800', 'text-slate-300');
+            selBtn.classList.add('border-emerald-500', 'bg-emerald-500/10', 'text-emerald-300');
         }
 
-        function openLobbyModal() {
-            cancelAnimationFrame(timerRafId);
-            clearTimeout(autoAdvanceTimeout);
-            aiTimeouts.forEach(clearTimeout);
-            isQuestionActive = false;
-            document.getElementById('lobbyModal').classList.remove('hidden');
-        }
-
-        function resetMatchToLobby() {
-            cancelAnimationFrame(timerRafId);
-            clearTimeout(autoAdvanceTimeout);
-            aiTimeouts.forEach(clearTimeout);
-            isQuestionActive = false;
-            isMatchStarted = false;
-
-            teams.forEach(t => {
-                t.thisQScore = 0;
-                t.thisQTime = 0;
-                t.totalScore = BASE_SCORE;
-                t.totalTime = 0;
-                t.answered = false;
-                t.choice = null;
+        // 開始比賽
+        function startOfficialMatch() {
+            document.getElementById('lobby-modal').classList.add('hidden');
+            currentQIndex = 0;
+            // 重設比分 (245底分)
+            [1, 2, 3].forEach(id => {
+                teams[id].totalScore = 245;
+                teams[id].totalTime = 0;
+                teams[id].roundScore = 0;
+                teams[id].roundTime = 0;
             });
-
-            document.getElementById('finalModal').classList.add('hidden');
-            document.getElementById('displayTimer').innerText = "0.000";
-            document.getElementById('currentQNum').innerText = "1";
-            document.getElementById('currentQuestionText').innerText = "請在賽事設定中點擊「開始比賽」以載入第 1 題";
-            document.getElementById('textOptionA').innerHTML = "<span>選項 A</span>";
-            document.getElementById('textOptionB').innerHTML = "<span>選項 B</span>";
-            document.getElementById('textOptionC').innerHTML = "<span>選項 C</span>";
-            document.getElementById('boxAnswerA').innerHTML = '';
-            document.getElementById('boxAnswerB').innerHTML = '';
-            document.getElementById('boxAnswerC').innerHTML = '';
-            document.getElementById('btnManualNext').classList.add('hidden');
-            document.getElementById('liveStatusBanner').innerText = "等待開始比賽...";
-            document.getElementById('systemStatusTag').innerText = "● 現場競賽連線就緒";
-
-            renderScoreboardTable(false);
-            openLobbyModal();
+            updateScoreboardUI();
+            loadQuestion(currentQIndex);
         }
 
-        function startCompetitionFromLobby() {
-            getAudioContext();
-            document.getElementById('lobbyModal').classList.add('hidden');
-            isMatchStarted = true;
-
-            // Reset scores with official 245 base score
-            teams.forEach(t => {
-                t.thisQScore = 0;
-                t.thisQTime = 0;
-                t.totalScore = BASE_SCORE;
-                t.totalTime = 0;
-                t.answered = false;
-                t.choice = null;
-            });
-
-            document.getElementById('systemStatusTag').innerText = `● 正在進行：${selectedStageName} (限時 ${currentStageTimeLimit}s)`;
-            loadQuestion(0);
-        }
-
-        /* ================= 5. Scoreboard & Table Render ================= */
-        function renderScoreboardTable(revealed = false) {
-            const tbody = document.getElementById('competitorTbody');
-            tbody.innerHTML = '';
-
-            teams.forEach(t => {
-                const tr = document.createElement('tr');
-                tr.className = "bg-white hover:bg-slate-50 border-b";
-
-                let thisScoreText = "-";
-                let thisTimeText = "-";
-
-                if (revealed) {
-                    thisScoreText = `<span class="font-bold text-red-600">${t.thisQScore}</span>`;
-                    thisTimeText = `<span class="font-mono text-red-600">${t.thisQTime.toFixed(3)}</span>`;
-                } else if (t.answered) {
-                    thisTimeText = `<span class="text-sky-700 text-xs font-mono font-bold">已作答</span>`;
-                }
-
-                // Strictly standard presentation without any '我哋 / C隊' annotations
-                tr.innerHTML = `
-                    <td class="py-1 px-2 font-mono font-bold text-slate-700">${t.label}</td>
-                    <td class="py-1 px-4 text-left font-semibold text-slate-800">
-                        <span>${t.agency}</span>
-                    </td>
-                    <td class="py-1 px-2 font-mono font-bold">${thisScoreText}</td>
-                    <td class="py-1 px-2 font-mono">${thisTimeText}</td>
-                    <td class="py-1 px-2 font-mono font-black text-emerald-800 text-sm sm:text-base">${t.totalScore}</td>
-                    <td class="py-1 px-2 font-mono text-slate-700">${t.totalTime.toFixed(3)}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
-
-        /* ================= 6. Question Flow & Stopwatch Loop ================= */
+        // 載入題目
         function loadQuestion(index) {
-            if (index >= 20) {
+            if (index >= matchQuestions.length) {
                 showFinalResults();
                 return;
             }
 
-            clearTimeout(autoAdvanceTimeout);
-            aiTimeouts.forEach(clearTimeout);
-            aiTimeouts = [];
-            cancelAnimationFrame(timerRafId);
+            const qData = matchQuestions[index];
+            document.getElementById('display-q-number').innerText = (index + 1);
+            document.getElementById('display-question-text').innerText = qData.q;
+            document.getElementById('text-opt-A').innerText = qData.options.A;
+            document.getElementById('text-opt-B').innerText = qData.options.B;
+            document.getElementById('text-opt-C').innerText = qData.options.C;
 
-            currentQuestionIndex = index;
-            isQuestionActive = true;
-            const qData = QUESTION_BANK[index];
-
-            // Reset this round's state
-            teams.forEach(t => {
-                t.thisQScore = 0;
-                t.thisQTime = 0;
-                t.answered = false;
-                t.choice = null;
+            // 清理 UI
+            ['A', 'B', 'C'].forEach(opt => {
+                const btn = document.getElementById('btn-opt-' + opt);
+                btn.className = "w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-slate-700 bg-slate-900/90 hover:border-cyan-400 hover:bg-slate-800/90 transition flex items-center gap-3 sm:gap-4 relative group";
+                document.getElementById('badge-correct-' + opt).classList.add('hidden');
             });
 
-            // Update UI elements
-            document.getElementById('currentQNum').innerText = index + 1;
-            document.getElementById('currentQuestionText').innerText = qData.q;
-            document.getElementById('textOptionA').innerHTML = `<span>${qData.options[0]}</span>`;
-            document.getElementById('textOptionB').innerHTML = `<span>${qData.options[1]}</span>`;
-            document.getElementById('textOptionC').innerHTML = `<span>${qData.options[2]}</span>`;
+            // 清理右側答案開標盒
+            const revealBox = document.getElementById('answer-reveal-box');
+            revealBox.className = "w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-dashed border-slate-700 flex items-center justify-center transition-all duration-300";
+            document.getElementById('answer-check-mark').classList.add('hidden');
+            document.getElementById('answer-cross-mark').classList.add('hidden');
+            const chosenTag = document.getElementById('user-chosen-tag');
+            chosenTag.classList.add('opacity-0');
+            chosenTag.innerText = "已選擇";
 
-            resetRowsStyle();
+            // 重設單題隊伍狀態
+            [1, 2, 3].forEach(id => {
+                teams[id].answered = false;
+                teams[id].choice = null;
+                teams[id].roundScore = 0;
+                teams[id].roundTime = 0;
+                document.getElementById(`t${id}-round-score`).innerText = "-";
+                document.getElementById(`t${id}-round-time`).innerText = "-";
+            });
 
-            document.getElementById('boxAnswerA').innerHTML = '';
-            document.getElementById('boxAnswerB').innerHTML = '';
-            document.getElementById('boxAnswerC').innerHTML = '';
-
-            // Stopwatch increments up from 0.000 to currentStageTimeLimit
-            document.getElementById('displayTimer').innerText = "0.000";
-            document.getElementById('displayTimer').className = "font-mono text-3xl sm:text-4xl font-black text-slate-950 tracking-tight pt-1";
-            document.getElementById('btnManualNext').classList.add('hidden');
-            document.getElementById('liveStatusBanner').innerHTML = `請按鍵盤 <kbd class="px-1.5 py-0.5 bg-amber-200 border border-amber-400 text-amber-900 rounded font-mono font-bold">1</kbd> / <kbd class="px-1.5 py-0.5 bg-amber-200 border border-amber-400 text-amber-900 rounded font-mono font-bold">2</kbd> / <kbd class="px-1.5 py-0.5 bg-amber-200 border border-amber-400 text-amber-900 rounded font-mono font-bold">3</kbd> 即刻作答 (限時 ${currentStageTimeLimit} 秒)`;
-
-            renderScoreboardTable(false);
-
+            // 啟動作答計時 (加數 0 -> 時限)
+            isAnsweringActive = true;
             questionStartTime = performance.now();
-            runTimerLoop();
+            clearInterval(liveTimerInterval);
 
-            scheduleAiTeams(qData);
-        }
+            liveTimerInterval = setInterval(() => {
+                const elapsed = (performance.now() - questionStartTime) / 1000;
+                const capped = Math.min(elapsed, currentLimitSeconds);
+                document.getElementById('live-timer-display').innerText = capped.toFixed(3);
 
-        // Live incremental timer (加數：由 0.000 秒累加計時至該階段限時)
-        function runTimerLoop() {
-            if (!isQuestionActive) return;
-            const now = performance.now();
-            const elapsed = (now - questionStartTime) / 1000;
-
-            if (elapsed >= currentStageTimeLimit) {
-                document.getElementById('displayTimer').innerText = currentStageTimeLimit.toFixed(3);
-                concludeQuestion(true);
-                return;
-            }
-
-            document.getElementById('displayTimer').innerText = elapsed.toFixed(3);
-            timerRafId = requestAnimationFrame(runTimerLoop);
-        }
-
-        function resetRowsStyle() {
-            ['rowA', 'rowB', 'rowC'].forEach(id => {
-                const el = document.getElementById(id);
-                el.className = "option-row flex border-b-2 border-[#0284c7] hover:bg-sky-50 transition cursor-pointer bg-white";
-            });
-            document.getElementById('rowC').classList.remove('border-b-2');
-        }
-
-        /* ================= 7. Instant Input Handler ("一按即答") ================= */
-        function chooseOption(choiceIndex) {
-            if (!isQuestionActive || !isMatchStarted) return;
-            const ourTeam = teams.find(t => t.isOurTeam);
-            if (ourTeam.answered) return; // Locked immediately, cannot change
-
-            playKeyClickSound();
-            const elapsed = (performance.now() - questionStartTime) / 1000;
-
-            ourTeam.answered = true;
-            ourTeam.choice = choiceIndex;
-            ourTeam.thisQTime = elapsed;
-            ourTeam.totalTime += elapsed;
-
-            // Immediately mark tick ✓ in the right answer slot with "*按掣後無法更改"
-            const answerBoxes = ['boxAnswerA', 'boxAnswerB', 'boxAnswerC'];
-            document.getElementById(answerBoxes[choiceIndex]).innerHTML = `
-                <div class="border-2 border-red-500 rounded px-2 py-0.5 text-center bg-white shadow-sm">
-                    <span class="text-2xl sm:text-3xl font-black text-slate-900 leading-none">✓</span>
-                </div>
-            `;
-
-            const rows = ['rowA', 'rowB', 'rowC'];
-            document.getElementById(rows[choiceIndex]).classList.add('bg-amber-50');
-
-            document.getElementById('liveStatusBanner').innerHTML = `本隊已作答 (<span class="text-emerald-700 font-black">${['A','B','C'][choiceIndex]}</span> - 用時 ${elapsed.toFixed(3)}s) 等待其他隊伍作答...`;
-            renderScoreboardTable(false);
-
-            checkAllAnswered();
-        }
-
-        function scheduleAiTeams(qData) {
-            teams.forEach((t) => {
-                if (t.isOurTeam) return;
-
-                // Scaled realistic delay tailored to the current stage limit
-                const minDelay = 2100;
-                const maxDelay = Math.min((currentStageTimeLimit - 1.2) * 1000, 7800);
-                const delayMs = Math.floor(Math.random() * (maxDelay - minDelay) + minDelay);
-
-                const timeout = setTimeout(() => {
-                    if (!isQuestionActive || t.answered) return;
-                    const elapsed = (performance.now() - questionStartTime) / 1000;
-                    t.answered = true;
-                    t.thisQTime = elapsed;
-                    t.totalTime += elapsed;
-
-                    // AI has ~86% accuracy
-                    const isAccurate = Math.random() < 0.86;
-                    if (isAccurate) {
-                        t.choice = qData.correct;
-                    } else {
-                        const wrongArr = [0, 1, 2].filter(c => c !== qData.correct);
-                        t.choice = wrongArr[Math.floor(Math.random() * wrongArr.length)];
-                    }
-
-                    renderScoreboardTable(false);
-                    checkAllAnswered();
-                }, delayMs);
-
-                aiTimeouts.push(timeout);
-            });
-        }
-
-        function checkAllAnswered() {
-            const allDone = teams.every(t => t.answered);
-            if (allDone) {
-                cancelAnimationFrame(timerRafId);
-                setTimeout(() => {
-                    concludeQuestion(false);
-                }, 350);
-            }
-        }
-
-        /* ================= 8. Scoring & Answer Revelation ================= */
-        function concludeQuestion(isTimeout = false) {
-            if (!isQuestionActive) return;
-            isQuestionActive = false;
-            cancelAnimationFrame(timerRafId);
-            aiTimeouts.forEach(clearTimeout);
-
-            const qData = QUESTION_BANK[currentQuestionIndex];
-            const correctIdx = qData.correct;
-            const letters = ['A', 'B', 'C'];
-            const correctLetter = letters[correctIdx];
-
-            // If time ran out and a team didn't answer, record full stage time limit
-            teams.forEach(t => {
-                if (!t.answered) {
-                    t.thisQTime = currentStageTimeLimit;
-                    t.totalTime += currentStageTimeLimit;
-                    t.thisQScore = 0;
-                } else {
-                    if (t.choice === correctIdx) {
-                        t.thisQScore = 20; // +20 points for correct answer
-                        t.totalScore += 20;
-                    } else {
-                        t.thisQScore = 0;
+                // 超時自動結算
+                if (elapsed >= currentLimitSeconds) {
+                    clearInterval(liveTimerInterval);
+                    if (isAnsweringActive) {
+                        finalizeRound();
                     }
                 }
-            });
+            }, 30);
 
-            // Highlight Correct Answer with Red Box + "正確答案" Badge
-            const correctTextId = ['textOptionA', 'textOptionB', 'textOptionC'][correctIdx];
-            const correctOptionContainer = document.getElementById(correctTextId);
-            
-            correctOptionContainer.innerHTML = `
-                <div class="flex items-center gap-3">
-                    <span class="border-2 border-red-600 text-red-600 px-3 py-0.5 rounded font-black">${qData.options[correctIdx]}</span>
-                    <span class="bg-[#facc15] text-slate-900 border border-amber-600 px-2 py-0.5 rounded text-xs sm:text-sm font-extrabold shadow-sm">正確答案</span>
-                </div>
-            `;
-
-            renderScoreboardTable(true);
-
-            // Audio & Banner Feedback
-            const ourTeam = teams.find(t => t.isOurTeam);
-            if (ourTeam.answered && ourTeam.choice === correctIdx) {
-                playCorrectSound();
-                document.getElementById('liveStatusBanner').innerHTML = '🎉 <span class="text-emerald-700 font-extrabold text-sm sm:text-base">答對！加 20 分！</span>';
-            } else if (ourTeam.answered) {
-                playWrongSound();
-                document.getElementById('liveStatusBanner').innerHTML = `❌ <span class="text-rose-700 font-extrabold text-sm sm:text-base">答錯！正確答案為 (${correctLetter}) ${qData.options[correctIdx]}</span>`;
-            } else {
-                playWrongSound();
-                document.getElementById('liveStatusBanner').innerHTML = `⏰ <span class="text-amber-700 font-extrabold text-sm sm:text-base">作答超時！本題不計分，正確答案為 (${correctLetter})</span>`;
-            }
-
-            // Show manual next button
-            const nextBtn = document.getElementById('btnManualNext');
-            nextBtn.classList.remove('hidden');
-            if (currentQuestionIndex + 1 >= 20) {
-                nextBtn.innerText = "查看總成績表 🏆";
-            } else {
-                nextBtn.innerHTML = `下一題 (第 ${currentQuestionIndex + 2} 題) ➔`;
-            }
-
-            // Auto-advance after 4.5 seconds if not clicked manually
-            autoAdvanceTimeout = setTimeout(() => {
-                advanceNextQuestion();
-            }, 4500);
+            // 模擬對手 (隊伍一、隊伍二) 作答
+            simulateOpponents(qData.ans);
         }
 
-        function advanceNextQuestion() {
-            clearTimeout(autoAdvanceTimeout);
-            if (currentQuestionIndex + 1 >= 20) {
-                showFinalResults();
-            } else {
-                loadQuestion(currentQuestionIndex + 1);
-            }
+        // 模擬兩支對手隊伍的作答速度與準確度
+        function simulateOpponents(correctAns) {
+            // 隊伍一：反應時間 2.8s ~ 8.5s
+            const delayT1 = (2.8 + Math.random() * (currentLimitSeconds - 4.5)) * 1000;
+            // 隊伍二：反應時間 3.2s ~ 9.5s
+            const delayT2 = (3.2 + Math.random() * (currentLimitSeconds - 4.0)) * 1000;
+
+            setTimeout(() => {
+                if (isAnsweringActive && !teams[1].answered) {
+                    teams[1].answered = true;
+                    teams[1].roundTime = parseFloat(((performance.now() - questionStartTime) / 1000).toFixed(3));
+                    // 88% 命中率
+                    teams[1].choice = (Math.random() < 0.88) ? correctAns : (correctAns === 'A' ? 'B' : 'A');
+                    checkIfAllAnswered();
+                }
+            }, delayT1);
+
+            setTimeout(() => {
+                if (isAnsweringActive && !teams[2].answered) {
+                    teams[2].answered = true;
+                    teams[2].roundTime = parseFloat(((performance.now() - questionStartTime) / 1000).toFixed(3));
+                    teams[2].choice = (Math.random() < 0.85) ? correctAns : (correctAns === 'A' ? 'C' : 'B');
+                    checkIfAllAnswered();
+                }
+            }, delayT2);
         }
 
-        /* ================= 9. Physical Keyboard Events ================= */
+        // 本隊 (隊伍三) 作答按鈕/小鍵盤觸發：一按即答
+        function handleSelectAnswer(choice) {
+            if (!isAnsweringActive || teams[3].answered) return;
+
+            playBuzzer();
+            const elapsed = parseFloat(((performance.now() - questionStartTime) / 1000).toFixed(3));
+            teams[3].answered = true;
+            teams[3].choice = choice;
+            teams[3].roundTime = elapsed;
+
+            // 即刻反饋所選選項外觀
+            const btn = document.getElementById('btn-opt-' + choice);
+            btn.classList.remove('border-slate-700', 'bg-slate-900/90');
+            btn.classList.add('border-cyan-400', 'bg-cyan-950/40');
+
+            // 右側答案開標盒即時顯示鎖定打勾
+            const revealBox = document.getElementById('answer-reveal-box');
+            revealBox.classList.remove('border-slate-700');
+            revealBox.classList.add('border-cyan-400', 'bg-cyan-950/30');
+            const checkMark = document.getElementById('answer-check-mark');
+            checkMark.innerText = "✓";
+            checkMark.classList.remove('hidden');
+
+            const chosenTag = document.getElementById('user-chosen-tag');
+            chosenTag.innerText = `已按 [${choice}]`;
+            chosenTag.classList.remove('opacity-0');
+
+            // 覆核是否三隊皆已作答
+            checkIfAllAnswered();
+        }
+
+        // 鍵盤監聽事件：支援 Number Pad 1, 2, 3 及主鍵盤 1, 2, 3 / A, B, C
         window.addEventListener('keydown', (e) => {
-            // Spacebar advances to next question when available
-            if (e.code === 'Space' || e.key === ' ') {
-                const nextBtn = document.getElementById('btnManualNext');
-                if (!nextBtn.classList.contains('hidden')) {
-                    e.preventDefault();
-                    advanceNextQuestion();
-                    return;
-                }
-            }
+            if (!isAnsweringActive || teams[3].answered) return;
 
-            // Numpad 1, 2, 3 or Top Row 1, 2, 3 or A, B, C
-            if (e.code === 'Numpad1' || e.key === '1' || e.key === 'a' || e.key === 'A') {
+            // Numpad 1 / Digit 1 / Key A
+            if (e.code === 'Numpad1' || e.code === 'Digit1' || e.key === 'a' || e.key === 'A') {
                 e.preventDefault();
-                chooseOption(0); // Option A
-            } else if (e.code === 'Numpad2' || e.key === '2' || e.key === 'b' || e.key === 'B') {
+                handleSelectAnswer('A');
+            }
+            // Numpad 2 / Digit 2 / Key B
+            else if (e.code === 'Numpad2' || e.code === 'Digit2' || e.key === 'b' || e.key === 'B') {
                 e.preventDefault();
-                chooseOption(1); // Option B
-            } else if (e.code === 'Numpad3' || e.key === '3' || e.key === 'c' || e.key === 'C') {
+                handleSelectAnswer('B');
+            }
+            // Numpad 3 / Digit 3 / Key C
+            else if (e.code === 'Numpad3' || e.code === 'Digit3' || e.key === 'c' || e.key === 'C') {
                 e.preventDefault();
-                chooseOption(2); // Option C
+                handleSelectAnswer('C');
             }
         });
 
-        /* ================= 10. Final Results Modal ================= */
-        function showFinalResults() {
-            cancelAnimationFrame(timerRafId);
-            clearTimeout(autoAdvanceTimeout);
-            aiTimeouts.forEach(clearTimeout);
-
-            // Sort: highest score first, then lowest elapsed time
-            const sorted = [...teams].sort((a, b) => {
-                if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
-                return a.totalTime - b.totalTime;
-            });
-
-            const tbody = document.getElementById('finalRankBody');
-            tbody.innerHTML = '';
-            const rankMedals = ['🥇 冠軍', '🥈 亞軍', '🥉 季軍'];
-
-            sorted.forEach((team, idx) => {
-                const tr = document.createElement('tr');
-                tr.className = team.isOurTeam ? "bg-amber-100 font-bold" : "hover:bg-slate-50";
-                tr.innerHTML = `
-                    <td class="p-2 border font-bold text-center">${rankMedals[idx] || (idx + 1)}</td>
-                    <td class="p-2 border text-left">${team.agency}</td>
-                    <td class="p-2 border font-mono font-black text-emerald-800 text-base">${team.totalScore} 分</td>
-                    <td class="p-2 border font-mono text-slate-800">${team.totalTime.toFixed(3)}s</td>
-                `;
-                tbody.appendChild(tr);
-            });
-
-            const ourRank = sorted.findIndex(t => t.isOurTeam) + 1;
-            const ourTeam = teams.find(t => t.isOurTeam);
-            const commentEl = document.getElementById('finalComment');
-            document.getElementById('finalModalTitle').innerText = `2026 職安健常識問答比賽 - ${selectedStageName}成績表`;
-
-            if (ourRank === 1) {
-                commentEl.innerHTML = `
-                    <div class="text-emerald-900 font-bold">
-                        🏆 恭喜浸信會醫院隊奪得${selectedStageName}小組首名！<br>
-                        總分：<span class="text-lg font-black text-emerald-700">${ourTeam.totalScore} 分</span> (底分 245 + 答對 ${(ourTeam.totalScore - 245) / 20} 題)，累計作答時間：<span class="font-mono font-bold">${ourTeam.totalTime.toFixed(3)}s</span>。<br>
-                        手速與準確率兼備，完全發揮了現場一按即答的極致水準！
-                    </div>
-                `;
-            } else {
-                commentEl.innerHTML = `
-                    <div class="text-slate-800">
-                        本隊取得第 <span class="font-black text-amber-700">${ourRank}</span> 名。<br>
-                        總分：<span class="font-black">${ourTeam.totalScore} 分</span> (底分 245 + 答對 ${(ourTeam.totalScore - 245) / 20} 題)。對手速度極快，建議在讀題首句即鎖定關鍵字，並持續利用數字鍵盤 1/2/3 進行條件反射訓練！
-                    </div>
-                `;
+        // 檢查三隊是否全數作答
+        function checkIfAllAnswered() {
+            if (teams[1].answered && teams[2].answered && teams[3].answered) {
+                clearInterval(liveTimerInterval);
+                setTimeout(finalizeRound, 400); // 稍作停頓後開標
             }
-
-            document.getElementById('finalModal').classList.remove('hidden');
         }
 
-        // Initialize with Lobby Modal open (does not auto-run until user starts)
-        window.onload = function() {
-            renderScoreboardTable(false);
-            openLobbyModal();
-        };
+        // 單題結算與答案揭曉
+        function finalizeRound() {
+            isAnsweringActive = false;
+            clearInterval(liveTimerInterval);
+
+            const qData = matchQuestions[currentQIndex];
+            const correctAns = qData.ans;
+
+            // 計算各隊分數 (+20 或 0)
+            [1, 2, 3].forEach(id => {
+                if (teams[id].choice === correctAns) {
+                    teams[id].roundScore = 20;
+                    teams[id].totalScore += 20;
+                } else {
+                    teams[id].roundScore = 0;
+                }
+                teams[id].totalTime += teams[id].roundTime;
+
+                // 更新單題表格欄位
+                document.getElementById(`t${id}-round-score`).innerText = teams[id].roundScore;
+                document.getElementById(`t${id}-round-time`).innerText = teams[id].roundTime > 0 ? teams[id].roundTime.toFixed(3) : "-";
+            });
+
+            // 答案高亮提示 (官方樣式：紅框 + 黃色「正確答案」徽章)
+            const correctBtn = document.getElementById('btn-opt-' + correctAns);
+            correctBtn.classList.remove('border-slate-700', 'border-cyan-400');
+            correctBtn.classList.add('border-red-500', 'bg-red-950/20');
+            document.getElementById('badge-correct-' + correctAns).classList.remove('hidden');
+
+            // 本隊答對/答錯反饋
+            if (teams[3].choice === correctAns) {
+                playCorrect();
+            } else {
+                playWrong();
+                // 若答錯，開標欄改為紅叉
+                document.getElementById('answer-check-mark').classList.add('hidden');
+                document.getElementById('answer-cross-mark').classList.remove('hidden');
+                document.getElementById('answer-reveal-box').classList.add('border-red-500');
+            }
+
+            // 更新累積總分及時間
+            updateScoreboardUI();
+
+            // 停頓 3.5 秒供隊員覆核成績，然後自動前進下一題
+            setTimeout(() => {
+                currentQIndex++;
+                loadQuestion(currentQIndex);
+            }, 3500);
+        }
+
+        // 更新積分表 UI
+        function updateScoreboardUI() {
+            [1, 2, 3].forEach(id => {
+                document.getElementById(`t${id}-total-score`).innerText = teams[id].totalScore;
+                document.getElementById(`t${id}-total-time`).innerText = teams[id].totalTime.toFixed(3);
+            });
+        }
+
+        // 比賽結束總結榜
+        function showFinalResults() {
+            const resultModal = document.getElementById('result-modal');
+            resultModal.classList.remove('hidden');
+
+            // 依分數降序；若同分則依作答總時間升序
+            const rankArr = [
+                { id: 1, ...teams[1] },
+                { id: 2, ...teams[2] },
+                { id: 3, ...teams[3] }
+            ].sort((a, b) => b.totalScore - a.totalScore || a.totalTime - b.totalTime);
+
+            const podiumTbody = document.getElementById('result-podium-rows');
+            podiumTbody.innerHTML = "";
+
+            rankArr.forEach((team, idx) => {
+                const tr = document.createElement('tr');
+                const isUs = (team.id === 3);
+                tr.className = isUs ? "bg-cyan-950/50 text-cyan-200 font-bold" : "text-slate-300";
+                tr.innerHTML = `
+                    <td class="py-2.5 font-bold ${idx === 0 ? 'text-amber-400 text-base' : ''}">第 ${idx + 1} 名</td>
+                    <td class="text-left px-4 font-bold ${isUs ? 'text-white' : ''}">${team.name}</td>
+                    <td class="font-mono text-base font-black ${isUs ? 'text-amber-400' : 'text-emerald-400'}">${team.totalScore} 分</td>
+                    <td class="font-mono text-slate-300">${team.totalTime.toFixed(3)} 秒</td>
+                `;
+                podiumTbody.appendChild(tr);
+            });
+
+            const winTag = document.getElementById('result-winner-badge');
+            if (rankArr[0].id === 3) {
+                winTag.innerText = "🎉 恭喜浸信會醫院榮獲本場第一名晉級！";
+                winTag.className = "text-base font-black text-amber-400 mt-1";
+            } else {
+                winTag.innerText = `本場第一名：${rankArr[0].name}（總分：${rankArr[0].totalScore}分）`;
+                winTag.className = "text-sm font-bold text-slate-300 mt-1";
+            }
+        }
+
+        // 重新開始
+        function restartMatch() {
+            document.getElementById('result-modal').classList.add('hidden');
+            document.getElementById('lobby-modal').classList.remove('hidden');
+        }
     </script>
 </body>
 </html>
