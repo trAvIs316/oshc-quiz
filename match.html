@@ -13,7 +13,6 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", "PingFang TC", sans-serif;
             background: linear-gradient(180deg, #d8ebfa 0%, #edf6fd 45%, #d6ebf9 100%);
         }
-        /* 大會表格專用雙線邊框 */
         .oshc-table th, .oshc-table td {
             border: 1.5px solid #43a047;
         }
@@ -41,7 +40,7 @@
                 <div>
                     <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black tracking-widest uppercase">選拔賽實戰模式</span>
                     <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">職安健常識問答比賽 2026</h2>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">全場共 20 題 • 16:9 電腦端鍵盤即時作答</p>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5" id="lobby-pool-status">全場共 20 題 • 題目隨機抽選中...</p>
                 </div>
 
                 <!-- 賽事階段選擇 -->
@@ -78,12 +77,16 @@
                         <span class="text-slate-900 font-bold">浸信會醫院 - 浸醫智安健隊</span>
                     </div>
                     <div class="flex justify-between text-slate-600">
+                        <span>抽題機制：</span>
+                        <span class="text-indigo-600 font-bold" id="lobby-pool-info">自雲端題庫真隨機抽取 20 題</span>
+                    </div>
+                    <div class="flex justify-between text-slate-600">
                         <span>作答鍵位：</span>
                         <span class="text-blue-700 font-bold">數字小鍵盤 [1] [2] [3] 一按即答</span>
                     </div>
                 </div>
 
-                <button onclick="startOfficialMatch()" class="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-lg rounded-xl shadow-md active:scale-[0.99] transition">
+                <button onclick="startOfficialMatch()" id="btn-start-match" class="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-lg rounded-xl shadow-md active:scale-[0.99] transition">
                     ▶ 開始比賽
                 </button>
             </div>
@@ -119,7 +122,7 @@
                 </div>
             </div>
 
-            <!-- 即時隊伍積分排行榜 (大會綠色風格) -->
+            <!-- 即時隊伍積分排行榜 -->
             <div class="overflow-x-auto mb-3">
                 <table class="w-full oshc-table text-center text-xs sm:text-sm border-collapse bg-white rounded-sm overflow-hidden">
                     <thead>
@@ -133,7 +136,6 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-emerald-600 font-semibold text-slate-900">
-                        <!-- 隊伍一 -->
                         <tr id="row-team-1">
                             <td class="py-1 bg-emerald-50/50 font-bold">隊伍一</td>
                             <td class="text-left px-3 font-normal">帝譽 - 譽88</td>
@@ -142,7 +144,6 @@
                             <td id="t1-total-score" class="font-mono font-bold text-emerald-800">245</td>
                             <td id="t1-total-time" class="font-mono text-slate-700">0.000</td>
                         </tr>
-                        <!-- 隊伍二 -->
                         <tr id="row-team-2">
                             <td class="py-1 bg-emerald-50/50 font-bold">隊伍二</td>
                             <td class="text-left px-3 font-normal">嗇色園 - 嗇色園社會服務隊</td>
@@ -151,7 +152,6 @@
                             <td id="t2-total-score" class="font-mono font-bold text-emerald-800">245</td>
                             <td id="t2-total-time" class="font-mono text-slate-700">0.000</td>
                         </tr>
-                        <!-- 隊伍三 (浸信會醫院 - 浸醫智安健隊) -->
                         <tr id="row-team-3" class="bg-sky-50 font-bold">
                             <td class="py-1 bg-sky-100/70 font-bold text-sky-900">隊伍三</td>
                             <td class="text-left px-3 font-black text-slate-900">浸信會醫院 - 浸醫智安健隊</td>
@@ -165,52 +165,45 @@
             </div>
         </div>
 
-        <!-- ================= 題目與作答大方框 (大會鮮藍邊框白底排版) ================= -->
+        <!-- ================= 題目與作答大方框 ================= -->
         <div class="my-auto">
             <div class="border-[3px] border-[#0284c7] rounded-xl overflow-hidden shadow-md bg-white">
-                <!-- 題幹區 -->
                 <div class="flex items-center gap-4 p-3.5 sm:p-5 border-b-[3px] border-[#0284c7]">
                     <div id="display-q-number" class="text-3xl sm:text-5xl font-black text-[#ea580c] px-3 select-none">
                         1
                     </div>
                     <div class="flex-1">
                         <p id="display-question-text" class="text-xl sm:text-3xl font-extrabold text-slate-900 leading-snug tracking-wide">
-                            當樓宇建築高度達多少米，便須安裝固定消防泵以保障建築工地的消防安全？
+                            題目載入中...
                         </p>
                     </div>
-                    <!-- 答案欄標題 -->
                     <div class="w-28 sm:w-36 text-center border-l-[3px] border-[#0284c7] pl-3">
                         <span class="text-xl sm:text-2xl font-black text-slate-800 tracking-wider">答案</span>
                     </div>
                 </div>
 
-                <!-- 選項 A 與 對應答案格 -->
                 <div class="flex border-b-[2px] border-[#0284c7]/70 items-center min-h-[64px]">
                     <button type="button" onclick="handleSelectAnswer('A')" id="btn-opt-A" class="flex-1 flex items-center p-3 sm:p-4 text-left hover:bg-sky-50 transition relative">
                         <span class="text-2xl sm:text-3xl font-black text-slate-900 w-12 sm:w-16">A</span>
-                        <span id="text-opt-A" class="text-lg sm:text-2xl font-bold text-slate-900">30米</span>
+                        <span id="text-opt-A" class="text-lg sm:text-2xl font-bold text-slate-900">-</span>
                         <div id="badge-correct-A" class="hidden absolute right-4 px-2.5 py-0.5 bg-[#facc15] border border-red-600 text-slate-950 font-black text-xs sm:text-sm rounded">正確答案</div>
                     </button>
-                    <div id="ans-slot-A" class="w-28 sm:w-36 border-l-[3px] border-[#0284c7] flex items-center justify-center self-stretch bg-slate-50/50">
-                        <!-- 選中或正確時呈現打勾 -->
-                    </div>
+                    <div id="ans-slot-A" class="w-28 sm:w-36 border-l-[3px] border-[#0284c7] flex items-center justify-center self-stretch bg-slate-50/50"></div>
                 </div>
 
-                <!-- 選項 B 與 對應答案格 -->
                 <div class="flex border-b-[2px] border-[#0284c7]/70 items-center min-h-[64px]">
                     <button type="button" onclick="handleSelectAnswer('B')" id="btn-opt-B" class="flex-1 flex items-center p-3 sm:p-4 text-left hover:bg-sky-50 transition relative">
                         <span class="text-2xl sm:text-3xl font-black text-slate-900 w-12 sm:w-16">B</span>
-                        <span id="text-opt-B" class="text-lg sm:text-2xl font-bold text-slate-900">60米</span>
+                        <span id="text-opt-B" class="text-lg sm:text-2xl font-bold text-slate-900">-</span>
                         <div id="badge-correct-B" class="hidden absolute right-4 px-2.5 py-0.5 bg-[#facc15] border border-red-600 text-slate-950 font-black text-xs sm:text-sm rounded">正確答案</div>
                     </button>
                     <div id="ans-slot-B" class="w-28 sm:w-36 border-l-[3px] border-[#0284c7] flex items-center justify-center self-stretch bg-slate-50/50"></div>
                 </div>
 
-                <!-- 選項 C 與 對應答案格 -->
                 <div class="flex items-center min-h-[64px]">
                     <button type="button" onclick="handleSelectAnswer('C')" id="btn-opt-C" class="flex-1 flex items-center p-3 sm:p-4 text-left hover:bg-sky-50 transition relative">
                         <span class="text-2xl sm:text-3xl font-black text-slate-900 w-12 sm:w-16">C</span>
-                        <span id="text-opt-C" class="text-lg sm:text-2xl font-bold text-slate-900">90米</span>
+                        <span id="text-opt-C" class="text-lg sm:text-2xl font-bold text-slate-900">-</span>
                         <div id="badge-correct-C" class="hidden absolute right-4 px-2.5 py-0.5 bg-[#facc15] border border-red-600 text-slate-950 font-black text-xs sm:text-sm rounded">正確答案</div>
                     </button>
                     <div id="ans-slot-C" class="w-28 sm:w-36 border-l-[3px] border-[#0284c7] flex items-center justify-center self-stretch bg-slate-50/50"></div>
@@ -220,24 +213,20 @@
 
         <!-- ================= 官方底部署名徽章與支持機構 ================= -->
         <div class="pt-3 mt-2 border-t border-slate-200 flex flex-wrap justify-between items-center text-xs text-slate-600 gap-2">
-            <!-- 左側主辦機構群 (OSHC綠菊標誌 + 勞工處標誌) -->
             <div class="flex items-center gap-3">
                 <span class="bg-[#0284c7] text-white font-bold px-2 py-0.5 rounded-full text-[10px]">主辦機構</span>
-                <!-- 職安局 -->
                 <div class="flex items-center gap-1.5 font-bold text-[#047857]">
                     <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
                         <path d="M12 2a3 3 0 0 1 3 3v2.1c1.3.4 2.5 1.1 3.4 2.1l1.5-1.5a3 3 0 1 1 4.2 4.2l-1.5 1.5c1 1 1.7 2.1 2.1 3.4H27a3 3 0 1 1 0 6h-2.3c-.4 1.3-1.1 2.5-2.1 3.4l1.5 1.5a3 3 0 1 1-4.2 4.2l-1.5-1.5c-1 1-2.1 1.7-3.4 2.1V31a3 3 0 1 1-6 0v-2.3c-1.3-.4-2.5-1.1-3.4-2.1l-1.5 1.5a3 3 0 1 1-4.2-4.2l1.5-1.5c-1-1-1.7-2.1-2.1-3.4H3a3 3 0 1 1 0-6h2.3c.4-1.3 1.1-2.5 2.1-3.4L5.9 8.2a3 3 0 1 1 4.2-4.2l1.5 1.5c1-1 2.1-1.7 3.4-2.1V5a3 3 0 0 1 3-3z"/>
                     </svg>
                     <span>職業安全健康局</span>
                 </div>
-                <!-- 勞工處 -->
                 <div class="flex items-center gap-1.5 font-bold text-[#0369a1]">
                     <span class="inline-flex items-center justify-center w-4 h-4 rounded bg-[#0369a1] text-white text-[9px] font-black">工</span>
                     <span>勞工處</span>
                 </div>
             </div>
 
-            <!-- 右側支持機構 (教育局) -->
             <div class="flex items-center gap-2">
                 <span class="bg-[#0284c7] text-white font-bold px-2 py-0.5 rounded-full text-[10px]">支持機構</span>
                 <div class="flex items-center gap-1.5 font-bold text-[#b91c1c]">
@@ -265,14 +254,13 @@
                             </tr>
                         </thead>
                         <tbody id="result-podium-rows" class="divide-y divide-slate-200 font-semibold">
-                            <!-- JS 動態產生 -->
                         </tbody>
                     </table>
                 </div>
 
                 <div class="flex gap-3 justify-center pt-2">
                     <button onclick="restartMatch()" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition shadow">
-                        🔄 再次進行比賽
+                        🔄 再次進行比賽 (隨機新20題)
                     </button>
                     <a href="index.html" class="px-6 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl transition">
                         返回秘笈練靶
@@ -283,127 +271,163 @@
 
     </main>
 
-    <!-- ================= 核心邏輯與 20 題題庫 (已除錯) ================= -->
+    <!-- ================= 核心邏輯 (真隨機 20 題抽考 + 雲端同步) ================= -->
     <script>
+        const CLOUD_CONFIG = {
+            apiURL: "https://script.google.com/macros/s/AKfycbwFJE-qdlAs_iZOR7PnxhWDaQ7W2MrI07g0n5jReiDrr_m_WpIwO-ZnPmk9iBsgmW6LiA/exec",
+            apiToken: "OSHC_TEAM_2026_SECURE_KEY"
+        };
+
         const STAGE_LIMITS = { prelim: 15, repechage: 13, semi: 12, final: 11 };
         let currentStage = 'prelim';
         let currentLimitSeconds = 15;
 
-        // 完整 20 題題庫（每題 ans 均嚴格限定為單字母 'A'、'B' 或 'C'）
-        const matchQuestions = [
-            {
-                q: "當樓宇建築高度達多少米，便須安裝固定消防泵以保障建築工地的消防安全？",
-                options: { A: "30米", B: "60米", C: "90米" },
-                ans: "A"
-            },
-            {
-                q: "根據香港法例《工廠及工業經營(起重機械及起重裝置)規例》，起重機的起重滑車及吊鉤必須多久由合資格檢驗員徹底檢驗一次？",
-                options: { A: "每6個月", B: "每12個月", C: "每14個月" },
-                ans: "C"
-            },
-            {
-                q: "在密閉空間工作前，合資格人士發出的「安全工作許可證」（熱工或進入證明），其最長有效期限通常不得超過幾多小時？",
-                options: { A: "8小時", B: "12小時", C: "24小時" },
-                ans: "C"
-            },
-            {
-                q: "在竹棚架上工作，若工作平台高度距離地面或樓面多少米以上，該工作平台必須裝設有合適的護欄及踢腳板？",
-                options: { A: "1.5米", B: "2米", C: "2.5米" },
-                ans: "B"
-            },
-            {
-                q: "根據《職業安全及健康規例》，工作地點的急救箱，每聘用多少名僱員便最少須具備一個急救箱？",
-                options: { A: "每50名", B: "每100名", C: "每150名" },
-                ans: "B"
-            },
-            {
-                q: "在炎熱天氣下戶外工作，若天文台發出「工作暑熱警告」的黃色級別，進行中等勞動工作的工友每小時建議休息多少分鐘？",
-                options: { A: "15分鐘", B: "30分鐘", C: "45分鐘" },
-                ans: "A"
-            },
-            {
-                q: "進行化學品操作時，安全資料表 (SDS / Safety Data Sheet) 根據國際 GHS 標準統一劃分為多少個主要項目？",
-                options: { A: "12項", B: "16項", C: "20項" },
-                ans: "B"
-            },
-            {
-                q: "使用手提電磨機進行研磨工序時，電磨機護罩應覆蓋砂輪外緣最少多少比例的面積以防砂輪飛碎？",
-                options: { A: "三分之一", B: "二分之一", C: "四分之三" },
-                ans: "B"
-            },
-            {
-                q: "搬運重物時，最符合人體工效學的提舉方法是什麼？",
-                options: { A: "彎腰直腿用力", B: "屈膝挺直背部用力", C: "轉動腰部提舉" },
-                ans: "B"
-            },
-            {
-                q: "根據《工廠及工業經營(氣體焊接及火焰切割)規例》，氣體焊接安全訓練證書的有效期為幾多年？",
-                options: { A: "1年", B: "3年", C: "5年" },
-                ans: "C"
-            },
-            {
-                q: "用作懸吊吊船的鋼絲繩，其最小安全系數（Safety Factor）不得少於多少？",
-                options: { A: "3", B: "5", C: "8" },
-                ans: "C"
-            },
-            {
-                q: "在噪音法例要求下，當工作環境的每日個人噪音暴露量達多少分貝以上時，僱主必須向僱員提供合適聽覺保護器？",
-                options: { A: "80分貝(A)", B: "85分貝(A)", C: "90分貝(A)" },
-                ans: "B"
-            },
-            {
-                q: "使用叉式起重車（剷車）搬運貨物下斜坡時，應採取何種行駛方向以確保穩定平衡？",
-                options: { A: "前進下坡", B: "倒後下坡", C: "斜角橫越下坡" },
-                ans: "B"
-            },
-            {
-                q: "在可燃性粉塵環境（如麵粉廠或金屬研磨區），電氣設備必須具備何種防護認證以防爆炸？",
-                options: { A: "IP54 防濺認證", B: "Ex 防爆認證", C: "CE 歐洲合格認證" },
-                ans: "B"
-            },
-            {
-                q: "進行高空作業時，防墮安全帶的繫穩錨固點（Anchor Point）必須能夠承受多少千牛頓 (kN) 的靜態荷載？",
-                options: { A: "5 kN", B: "10 kN", C: "15 kN" },
-                ans: "B" // 已修復：原字串包含備註導致程式報錯卡死
-            },
-            {
-                q: "滅火器機身標籤顯示「藍色」色標，代表其內容物主要適用於撲滅何種火警？",
-                options: { A: "二氧化碳滅火器 (黑色)", B: "乾粉滅火器 (藍色)", C: "水劑滅火器 (紅色)" },
-                ans: "B"
-            },
-            {
-                q: "根據《職業安全及健康(顯示屏幕設備)規例》，連續使用電腦螢幕工作多久，應有短暫休息或轉換工作形態？",
-                options: { A: "每30至60分鐘", B: "每90分鐘", C: "每120分鐘" },
-                ans: "A"
-            },
-            {
-                q: "處理含石棉物料的拆除工程，必須由哪類指定專業資格人員直接監督及負責？",
-                options: { A: "註冊安全主任", B: "註冊石棉顧問及註冊石棉消減工程承單人", C: "註冊結構工程師" },
-                ans: "B"
-            },
-            {
-                q: "在密閉空間外部擔任「候命人員」（Standby Person）的首要職責是什麼？",
-                options: { A: "隨同工人進入密閉空間施工", B: "留在入口保持通訊並於緊急時啟動救援計劃", C: "離開崗位去取急救箱" },
-                ans: "B"
-            },
-            {
-                q: "根據香港勞工處指引，使用梯子進行工作時，梯子放置的理想傾斜角度應約為多少度？",
-                options: { A: "60度", B: "75度 (4:1 比例)", C: "85度" },
-                ans: "B"
-            }
+        // 保底示範題庫 (若完全離線且無快取時備用)
+        const fallbackRawQuestions = [
+            { q: "當樓宇建築高度達多少米，便須安裝固定消防泵以保障建築工地的消防安全？", options: { A: "30米", B: "60米", C: "90米" }, ans: "A" },
+            { q: "根據香港法例《工廠及工業經營(起重機械及起重裝置)規例》，起重機的起重滑車及吊鉤必須多久由合資格檢驗員徹底檢驗一次？", options: { A: "每6個月", B: "每12個月", C: "每14個月" }, ans: "C" },
+            { q: "在密閉空間工作前，合資格人士發出的「安全工作許可證」（熱工或進入證明），其最長有效期限通常不得超過幾多小時？", options: { A: "8小時", B: "12小時", C: "24小時" }, ans: "C" },
+            { q: "在竹棚架上工作，若工作平台高度距離地面或樓面多少米以上，該工作平台必須裝設有合適的護欄及踢腳板？", options: { A: "1.5米", B: "2米", C: "2.5米" }, ans: "B" },
+            { q: "根據《職業安全及健康規例》，工作地點的急救箱，每聘用多少名僱員便最少須具備一個急救箱？", options: { A: "每50名", B: "每100名", C: "每150名" }, ans: "B" },
+            { q: "在炎熱天氣下戶外工作，若天文台發出「工作暑熱警告」的黃色級別，進行中等勞動工作的工友每小時建議休息多少分鐘？", options: { A: "15分鐘", B: "30分鐘", C: "45分鐘" }, ans: "A" },
+            { q: "進行化學品操作時，安全資料表 (SDS / Safety Data Sheet) 根據國際 GHS 標準統一劃分為多少個主要項目？", options: { A: "12項", B: "16項", C: "20項" }, ans: "B" },
+            { q: "使用手提電磨機進行研磨工序時，電磨機護罩應覆蓋砂輪外緣最少多少比例的面積以防砂輪飛碎？", options: { A: "三分之一", B: "二分之一", C: "四分之三" }, ans: "B" },
+            { q: "搬運重物時，最符合人體工效學的提舉方法是什麼？", options: { A: "彎腰直腿用力", B: "屈膝挺直背部用力", C: "轉動腰部提舉" }, ans: "B" },
+            { q: "根據《工廠及工業經營(氣體焊接及火焰切割)規例》，氣體焊接安全訓練證書的有效期為幾多年？", options: { A: "1年", B: "3年", C: "5年" }, ans: "C" },
+            { q: "用作懸吊吊船的鋼絲繩，其最小安全系數（Safety Factor）不得少於多少？", options: { A: "3", B: "5", C: "8" }, ans: "C" },
+            { q: "在噪音法例要求下，當工作環境的每日個人噪音暴露量達多少分貝以上時，僱主必須向僱員提供合適聽覺保護器？", options: { A: "80分貝(A)", B: "85分貝(A)", C: "90分貝(A)" }, ans: "B" },
+            { q: "使用叉式起重車（剷車）搬運貨物下斜坡時，應採取何種行駛方向以確保穩定平衡？", options: { A: "前進下坡", B: "倒後下坡", C: "斜角橫越下坡" }, ans: "B" },
+            { q: "在可燃性粉塵環境（如麵粉廠或金屬研磨區），電氣設備必須具備何種防護認證以防爆炸？", options: { A: "IP54 防濺認證", B: "Ex 防爆認證", C: "CE 歐洲合格認證" }, ans: "B" },
+            { q: "進行高空作業時，防墮安全帶的繫穩錨固點（Anchor Point）必須能夠承受多少千牛頓 (kN) 的靜態荷載？", options: { A: "5 kN", B: "10 kN", C: "15 kN" }, ans: "B" },
+            { q: "滅火器機身標籤顯示「藍色」色標，代表其內容物主要適用於撲滅何種火警？", options: { A: "二氧化碳滅火器 (黑色)", B: "乾粉滅火器 (藍色)", C: "水劑滅火器 (紅色)" }, ans: "B" },
+            { q: "根據《職業安全及健康(顯示屏幕設備)規例》，連續使用電腦螢幕工作多久，應有短zat休息或轉換工作形態？", options: { A: "每30至60分鐘", B: "每90分鐘", C: "每120分鐘" }, ans: "A" },
+            { q: "處理含石棉物料的拆除工程，必須由哪類指定專業資格人員直接監督及負責？", options: { A: "註冊安全主任", B: "註冊石棉顧問及註冊石棉消減工程承單人", C: "註冊結構工程師" }, ans: "B" },
+            { q: "在密閉空間外部擔任「候命人員」（Standby Person）的首要職責是什麼？", options: { A: "隨同工人進入密閉空間施工", B: "留在入口保持通訊並於緊急時啟動救援計劃", C: "離開崗位去取急救箱" }, ans: "B" },
+            { q: "根據香港勞工處指引，使用梯子進行工作時，梯子放置的理想傾斜角度應約為多少度？", options: { A: "60度", B: "75度 (4:1 比例)", C: "85度" }, ans: "B" }
         ];
 
+        let totalQuestionsPool = [];
+        let matchQuestions = []; // 當前場次隨機抽取的 20 題
         let currentQIndex = 0;
         let isAnsweringActive = false;
         let questionStartTime = 0;
         let liveTimerInterval = null;
 
-        // 底分 245 分
+        // 隊伍底分 245 分
         const teams = {
             1: { name: "帝譽 - 譽88", roundScore: 0, roundTime: 0, totalScore: 245, totalTime: 0, answered: false, choice: null },
             2: { name: "嗇色園 - 嗇色園社會服務隊", roundScore: 0, roundTime: 0, totalScore: 245, totalTime: 0, answered: false, choice: null },
             3: { name: "浸信會醫院 - 浸醫智安健隊", roundScore: 0, roundTime: 0, totalScore: 245, totalTime: 0, answered: false, choice: null }
         };
+
+        // 初始化題庫：讀取快取並從雲端非同步同步
+        window.addEventListener('DOMContentLoaded', async () => {
+            loadQuestionsFromLocalCache();
+            await syncQuestionsFromCloud();
+        });
+
+        // 讀取本地快取
+        function loadQuestionsFromLocalCache() {
+            const cachedKeys = ['oshc_cached_questions_2026_v2', 'oshc_cached_questions_2026_v1'];
+            for (let key of cachedKeys) {
+                const cached = localStorage.getItem(key);
+                if (cached) {
+                    try {
+                        const parsed = JSON.parse(cached);
+                        if (Array.isArray(parsed) && parsed.length >= 20) {
+                            totalQuestionsPool = convertAppQuestionsToMatchFormat(parsed);
+                            updateLobbyPoolStatus(totalQuestionsPool.length, "本地快取");
+                            return;
+                        }
+                    } catch (e) {}
+                }
+            }
+            // 若無快取使用保底
+            totalQuestionsPool = [...fallbackRawQuestions];
+            updateLobbyPoolStatus(totalQuestionsPool.length, "保底題庫");
+        }
+
+        // 從 Google Apps Script 雲端同步最新題庫
+        async function syncQuestionsFromCloud() {
+            if (!CLOUD_CONFIG.apiURL) return;
+            try {
+                const res = await fetch(`${CLOUD_CONFIG.apiURL}?action=getQuestions&year=2026`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const validRows = (data.list || []).filter(r => String(r['題目內容'] || r['Question'] || r['題目'] || '').trim().length > 0);
+                    if (validRows.length >= 20) {
+                        totalQuestionsPool = validRows.map(parseCloudRowToMatchQuestion);
+                        updateLobbyPoolStatus(totalQuestionsPool.length, "Google Sheet 雲端同步");
+                    }
+                }
+            } catch (err) {
+                console.warn("連線雲端題庫失敗，維持使用快取/保底題庫:", err);
+            }
+        }
+
+        // 轉換格式：確保每一題都有 q, options: {A, B, C}, ans: "A"/"B"/"C"
+        function convertAppQuestionsToMatchFormat(appPool) {
+            return appPool.map(item => {
+                const letters = ['A', 'B', 'C', 'D'];
+                const opts = item.options || [];
+                const correctLetter = (Array.isArray(item.ans) && item.ans.length > 0) ? letters[item.ans[0]] : 'A';
+                return {
+                    q: item.q || '',
+                    options: {
+                        A: opts[0] || 'A',
+                        B: opts[1] || 'B',
+                        C: opts[2] || 'C'
+                    },
+                    ans: correctLetter
+                };
+            }).filter(item => item.q && item.options.A && item.options.B && item.options.C);
+        }
+
+        function parseCloudRowToMatchQuestion(r) {
+            const getVal = (keys) => {
+                for (let target of keys) {
+                    for (let k of Object.keys(r)) {
+                        if (k.trim().toLowerCase() === target.toLowerCase() && r[k] != null && String(r[k]).trim() !== '') {
+                            return String(r[k]).trim();
+                        }
+                    }
+                }
+                return '';
+            };
+
+            const cleanOpt = (txt, fallback) => txt ? txt.replace(/^[a-eA-E][\.\、\s\:]+/, '').trim() || fallback : fallback;
+            const q = getVal(['題目內容', 'Question', '題目', 'q']);
+            const optA = cleanOpt(getVal(['選項A', 'A']), "選項 A");
+            const optB = cleanOpt(getVal(['選項B', 'B']), "選項 B");
+            const optC = cleanOpt(getVal(['選項C', 'C']), "選項 C");
+
+            const ansRaw = getVal(['正確答案', 'Answer', '答案', 'ans']);
+            const matchedLetters = String(ansRaw).toUpperCase().match(/[A-C]/g) || ['A'];
+            const ansLetter = matchedLetters[0] || 'A';
+
+            return {
+                q: q,
+                options: { A: optA, B: optB, C: optC },
+                ans: ansLetter
+            };
+        }
+
+        function updateLobbyPoolStatus(count, source) {
+            const statusEl = document.getElementById('lobby-pool-status');
+            const infoEl = document.getElementById('lobby-pool-info');
+            if (statusEl) statusEl.textContent = `全場共 20 題 • 題庫已就緒 (${source} 共 ${count} 題)`;
+            if (infoEl) infoEl.textContent = `從 ${count} 題題庫中真隨機抽籤 20 題`;
+        }
+
+        // Fisher-Yates 真正隨機洗牌演算法
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
 
         // Web Audio 音效產生器
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -443,9 +467,20 @@
             selBtn.classList.add('border-emerald-600', 'bg-emerald-50', 'text-emerald-800');
         }
 
+        // 開始比賽：洗牌並抽取 20 題
         function startOfficialMatch() {
+            if (totalQuestionsPool.length === 0) {
+                totalQuestionsPool = [...fallbackRawQuestions];
+            }
+
+            // 真隨機洗牌並精確截取 20 題
+            const shuffledPool = shuffleArray(totalQuestionsPool);
+            matchQuestions = shuffledPool.slice(0, Math.min(20, shuffledPool.length));
+
             document.getElementById('lobby-modal').classList.add('hidden');
             currentQIndex = 0;
+
+            // 重設三隊底分
             [1, 2, 3].forEach(id => {
                 teams[id].totalScore = 245;
                 teams[id].totalTime = 0;
@@ -469,7 +504,7 @@
             document.getElementById('text-opt-B').innerText = qData.options.B;
             document.getElementById('text-opt-C').innerText = qData.options.C;
 
-            // 清理 UI 與答題槽
+            // 清空前題樣式
             ['A', 'B', 'C'].forEach(opt => {
                 const btn = document.getElementById('btn-opt-' + opt);
                 if (btn) {
@@ -482,7 +517,7 @@
                 if (slot) slot.innerHTML = "";
             });
 
-            // 清理單題各隊狀態
+            // 重設單題隊伍狀態
             [1, 2, 3].forEach(id => {
                 teams[id].answered = false;
                 teams[id].choice = null;
@@ -545,11 +580,9 @@
             teams[3].choice = choice;
             teams[3].roundTime = elapsed;
 
-            // 選中的選項外觀反饋
             const btn = document.getElementById('btn-opt-' + choice);
             if (btn) btn.classList.add('bg-sky-100/80');
 
-            // 右側對應答案欄打勾
             const slot = document.getElementById('ans-slot-' + choice);
             if (slot) {
                 slot.innerHTML = '<span class="text-3xl sm:text-4xl font-black text-slate-800">✓</span>';
@@ -558,7 +591,7 @@
             checkIfAllAnswered();
         }
 
-        // 監聽 Number Pad 與主鍵盤
+        // 鍵盤 Number Pad 1, 2, 3 及主鍵盤監聽
         window.addEventListener('keydown', (e) => {
             if (!isAnsweringActive || teams[3].answered) return;
 
@@ -602,7 +635,7 @@
                 document.getElementById(`t${id}-round-time`).innerText = teams[id].roundTime > 0 ? teams[id].roundTime.toFixed(3) : "-";
             });
 
-            // 正確答案高亮（大會樣式：紅框 + 黃色「正確答案」標籤）
+            // 正確答案高亮
             const correctBtn = document.getElementById('btn-opt-' + correctAns);
             if (correctBtn) {
                 correctBtn.classList.remove('hover:bg-sky-50');
@@ -613,7 +646,6 @@
                 correctBadge.classList.remove('hidden');
             }
 
-            // 本隊反饋
             if (teams[3].choice === correctAns) {
                 playCorrect();
             } else {
@@ -622,7 +654,6 @@
 
             updateScoreboardUI();
 
-            // 停頓 3.5 秒供隊員覆核成績，隨後進入下一題
             setTimeout(() => {
                 currentQIndex++;
                 loadQuestion(currentQIndex);
