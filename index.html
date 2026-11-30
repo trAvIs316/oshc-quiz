@@ -20,13 +20,13 @@
 </head>
 <body class="bg-slate-100 min-h-screen text-slate-800 font-sans pb-14 select-none">
 
-    <!-- 頂部手機專用導覽列 -->
-<header class="bg-slate-900 text-white px-3 py-2.5 shadow-md sticky top-0 z-40 flex justify-between items-center border-b border-slate-800">
+    <!-- 頂部導覽列 -->
+    <header class="bg-slate-900 text-white px-3 py-2.5 shadow-md sticky top-0 z-40 flex justify-between items-center border-b border-slate-800">
         <div class="flex items-center gap-2">
             <span class="text-lg">👷</span>
             <div>
                 <h1 class="text-xs font-black tracking-wide leading-tight">職安健秘笈練靶</h1>
-                <p class="text-[9px] text-slate-400" id="current-user-banner">出戰: Paul • 2026 專項</p>
+                <p class="text-[9px] text-slate-400" id="current-user-banner">出戰隊員: Paul • 2026 專項</p>
             </div>
         </div>
         <div class="flex items-center gap-1">
@@ -54,10 +54,10 @@
             <div class="text-center pt-1">
                 <span class="inline-block p-2.5 bg-blue-50 rounded-2xl text-2xl mb-1">🎯</span>
                 <h2 class="text-lg font-black text-blue-950">2026 官方題庫實戰</h2>
-                <p class="text-[11px] text-gray-500 mt-0.5">最新比賽大綱 &bull; 最新法例詳解 &bull; 核心高頻考點</p>
+                <p class="text-[11px] text-gray-500 mt-0.5">最新比賽大綱 &bull; 核心高頻考點</p>
             </div>
 
-            <!-- 成員選擇 (全名顯示) -->
+            <!-- 成員選擇 -->
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
                 <div class="flex justify-between items-center mb-2">
                     <label class="text-xs font-bold text-gray-700">1. 選擇出戰隊員</label>
@@ -66,13 +66,13 @@
                 <div class="grid grid-cols-5 gap-1.5" id="user-selector"></div>
             </div>
 
-            <!-- 專項範疇與模擬設定 -->
+            <!-- 專項範疇 (2 大分類) 與模擬設定 -->
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
                 <div class="flex justify-between items-center">
-                    <label class="text-xs font-bold text-gray-700">2. 專項範疇與設定</label>
+                    <label class="text-xs font-bold text-gray-700">2. 專業分類與設定</label>
                     <span class="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full" id="year-pool-count-tag">2026 專屬題庫</span>
                 </div>
-                <div class="grid grid-cols-4 gap-1" id="category-selector"></div>
+                <div class="grid grid-cols-3 gap-1.5" id="category-selector"></div>
                 <div class="flex items-center justify-between pt-1 border-t border-slate-200/70 text-xs">
                     <div class="flex items-center gap-1.5">
                         <span class="text-gray-600 font-bold text-[11px]">每次題數：</span>
@@ -93,7 +93,7 @@
             <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-3 rounded-xl border border-blue-200 space-y-1.5">
                 <div class="flex justify-between items-center">
                     <span class="text-xs font-black text-blue-950 flex items-center gap-1">
-                        <span>🏆</span> <span id="mastery-user-title">成員 Paul 通關進度</span>
+                        <span>🏆</span> <span id="mastery-user-title">隊員 Paul 通關進度</span>
                     </span>
                     <span class="text-[11px] font-black text-blue-800 bg-white border border-blue-200 px-2 py-0.5 rounded-full" id="mastery-count-text">0 / 0 題 (0%)</span>
                 </div>
@@ -126,19 +126,19 @@
             </button>
         </div>
 
-        <!-- 2. 學習卡大綱與秘笈庫 -->
+        <!-- 2. 學習卡大綱與秘笈庫 (2 大分類) -->
         <div id="view-cards" class="hidden flex-col bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
             <div class="flex justify-between items-start border-b pb-2.5">
                 <div>
-                    <h2 class="text-base font-black text-slate-900 flex items-center gap-1.5"><span>📖</span> 職安健課程大綱與秘笈庫</h2>
-                    <p class="text-[10px] text-gray-500 mt-0.5">點擊膠囊展開章節，檢視學習進度與卡片製作狀況</p>
+                    <h2 class="text-base font-black text-slate-900 flex items-center gap-1.5"><span>📖</span> 職安健秘笈溫習卡</h2>
+                    <p class="text-[10px] text-gray-500 mt-0.5">依兩大專業範疇劃分考點與核心口訣</p>
                 </div>
-                <span id="cards-mastery-badge" class="text-[10px] font-black bg-indigo-50 text-indigo-800 border border-indigo-200 px-2.5 py-1 rounded-full whitespace-nowrap">掌握度: 0/30 卡</span>
+                <span id="cards-mastery-badge" class="text-[10px] font-black bg-indigo-50 text-indigo-800 border border-indigo-200 px-2.5 py-1 rounded-full whitespace-nowrap">掌握度: 0/0 卡</span>
             </div>
 
             <div>
-                <label class="text-[11px] font-black text-slate-600 block mb-1.5">三大核心範疇：</label>
-                <div class="grid grid-cols-3 gap-1.5" id="major-capsule-container"></div>
+                <label class="text-[11px] font-black text-slate-600 block mb-1.5">核心專業分類：</label>
+                <div class="grid grid-cols-2 gap-2" id="major-capsule-container"></div>
             </div>
 
             <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
@@ -151,7 +151,7 @@
 
             <div>
                 <div class="flex justify-between items-center mb-2">
-                    <h3 class="text-xs font-black text-slate-800 flex items-center gap-1"><span>📑</span> <span id="current-cards-view-title">學習卡清單</span></h3>
+                    <h3 class="text-xs font-black text-slate-800 flex items-center gap-1"><span>📑</span> <span id="current-cards-view-title">溫習卡清單</span></h3>
                     <span class="text-[10px] text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full font-bold" id="current-cards-view-count">共 0 張卡</span>
                 </div>
                 <div id="cards-list-container" class="space-y-4 max-h-[500px] overflow-y-auto pr-1"></div>
@@ -165,10 +165,10 @@
             <div class="flex justify-between items-center">
                 <div class="flex items-center gap-1.5">
                     <span class="text-xs font-bold text-gray-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-xs" id="quiz-progress">第 1 / 10 題</span>
-                    <span class="text-xs font-bold bg-blue-100 text-blue-900 px-2 py-1 rounded-lg" id="quiz-user-tag">成員: Paul</span>
+                    <span class="text-xs font-bold bg-blue-100 text-blue-900 px-2 py-1 rounded-lg" id="quiz-user-tag">隊員: Paul</span>
                     <span class="text-[11px] font-black bg-amber-100 text-amber-900 px-2 py-1 rounded-lg hidden" id="quiz-timer-badge">⏱️ 15s</span>
                 </div>
-                <span class="text-xs font-bold text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full" id="quiz-category">法例與健康</span>
+                <span class="text-xs font-bold text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full truncate max-w-[170px]" id="quiz-category">Clinical Background</span>
             </div>
             
             <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
@@ -331,55 +331,72 @@
         }
 
         const TARGET_YEAR = "2026";
-        const CATEGORIES = ["法例與健康", "建造與機械", "化學與消防"];
-        const CATEGORY_OPTIONS = [{ id: "ALL", label: "全部範疇" }, ...CATEGORIES.map(c => ({ id: c, label: c }))];
+
+        // 核心兩大專業分類 (全面對齊 Google Sheet Column K)
+        const CATEGORIES = [
+            "Clinical Background",
+            "Engineering, Site Work, and Administration"
+        ];
+
+        const CATEGORY_OPTIONS = [
+            { id: "ALL", label: "全部範疇" },
+            { id: "Clinical Background", label: "Clinical" },
+            { id: "Engineering, Site Work, and Administration", label: "Eng & Admin" }
+        ];
 
         let selectedMember = localStorage.getItem('oshc_selected_user') || "P";
         if (!MEMBER_IDS.includes(selectedMember)) selectedMember = "P";
         let selectedCategory = "ALL";
-        let selectedCurriculumCat = "法例與健康";
+        let selectedCurriculumCat = "Clinical Background";
         let selectedCurriculumChapter = "ALL";
 
+        // 溫習卡規劃大綱 (已全面轉換為 2 大分類)
+        // 臨床醫療類 (Clinical): 1, 2, 3, 9, 12, 13, 14, 15, 19, 20
+        // 工程實地與行政類 (Eng & Admin): 4, 5, 6, 7, 8, 10, 11, 16, 17, 18
         const CURRICULUM_PLAN = [
-            { cat: "法例與健康", ch: "工場整理", planned: 1, title: "5S 工場管理全拆解" },
-            { cat: "法例與健康", ch: "職安健法例及資料", planned: 2, title: "密閉空間工作安全 (Cap. 59AE)" },
-            { cat: "法例與健康", ch: "職安健法例及資料", planned: 2, title: "Cap. 59 vs 509 法例體系與呈報期限 (待製作)" },
-            { cat: "法例與健康", ch: "體力處理操作", planned: 1, title: "體力處理操作與人體工學原則 (待製作)" },
-            { cat: "法例與健康", ch: "安全管理", planned: 1, title: "安全管理制度 14 元素與政策檢討 (待製作)" },
-            { cat: "法例與健康", ch: "個人防護", planned: 1, title: "個人防護裝備規格 (PPE) (待製作)" },
-            { cat: "法例與健康", ch: "職業健康", planned: 3, title: "法定補償職業病與通報天數 (待製作)" },
-            { cat: "法例與健康", ch: "職業健康", planned: 3, title: "噪音管制與聽力保護 (85/90dB) (待製作)" },
-            { cat: "法例與健康", ch: "酷熱天氣、中暑與物理危害 (待製作)" },
-            { cat: "法例與健康", ch: "辦公室安全", planned: 1, title: "顯示屏幕設備 (DSE) (待製作)" },
-            { cat: "法例與健康", ch: "飲食業安全", planned: 1, title: "廚房排氣管道、切肉機與防滑 (待製作)" },
-            { cat: "法例與健康", ch: "國家及澳門特別行政區的職安健法例", planned: 2, title: "內地《安全生產法》三同時 (待製作)" },
-            { cat: "法例與健康", ch: "國家及澳門特別行政區的職安健法例", planned: 2, title: "澳門建築安全規章與競賽考點 (待製作)" },
-            { cat: "法例與健康", ch: "職業安全約章", planned: 1, title: "職業安全約章與委員會 (待製作)" },
-            { cat: "法例與健康", ch: "職安局資訊", planned: 1, title: "職安局資助計劃與工作安全行為 (待製作)" },
-            { cat: "建造與機械", ch: "建造業安全", planned: 2, title: "竹棚架與工作平台安全法規" },
-            { cat: "建造與機械", ch: "建造業安全", planned: 2, title: "工作台雙重護欄、底護板與防墮網 (待製作)" },
-            { cat: "建造與機械", ch: "安全吊運", planned: 1, title: "起重機械與吊運安全 (Cap. 59J)" },
-            { cat: "建造與機械", ch: "機械操作安全", planned: 2, title: "機械防護罩與急停裝置 (待製作)" },
-            { cat: "建造與機械", ch: "機械操作安全", planned: 2, title: "叉式起重車與負載中心 (待製作)" },
-            { cat: "建造與機械", ch: "電力安全", planned: 2, title: "特低壓、雙重絕緣與接地防護 (待製作)" },
-            { cat: "建造與機械", ch: "電力安全", planned: 2, title: "漏電斷路器 (RCD 30mA) (待製作)" },
-            { cat: "建造與機械", ch: "燒焊操作安全", planned: 2, title: "氣體焊接與回火防止器 (待製作)" },
-            { cat: "建造與機械", ch: "燒焊操作安全", planned: 2, title: "電弧焊防觸電與護眼濾光號數 (待製作)" },
-            { cat: "建造與機械", ch: "裝修維修工作安全", planned: 1, title: "吊棚狗臂架與梯具三點接觸 (待製作)" },
-            { cat: "化學與消防", ch: "消防安全", planned: 2, title: "滅火原理與滅火筒選用矩陣 (待製作)" },
-            { cat: "化學與消防", ch: "消防安全", planned: 2, title: "易燃液體、噴漆抽風 (5分鐘) 與閃點 (待製作)" },
-            { cat: "化學與消防", ch: "化學品安全", planned: 3, title: "GHS 危害象形圖與 SDS 16 項 (待製作)" },
-            { cat: "化學與消防", ch: "化學品安全", planned: 3, title: "常見毒氣特性 (CO/H2S/Cl2) (待製作)" },
-            { cat: "化學與消防", ch: "化學品安全", planned: 3, title: "化學品儲存隔絕與洩漏應變 (待製作)" }
+            // Clinical Background (章節 1, 2, 3, 9, 12, 13, 14, 15, 19, 20)
+            { cat: "Clinical Background", ch: "體力處理操作", planned: 1, title: "體力處理操作與人體工學原則" },
+            { cat: "Clinical Background", ch: "辦公室安全", planned: 1, title: "顯示屏幕設備 (DSE)" },
+            { cat: "Clinical Background", ch: "職業健康", planned: 3, title: "法定補償職業病與通報天數" },
+            { cat: "Clinical Background", ch: "職業健康", planned: 3, title: "噪音管制與聽力保護 (85/90dB)" },
+            { cat: "Clinical Background", ch: "職業健康", planned: 3, title: "酷熱天氣、中暑與物理危害" },
+            { cat: "Clinical Background", ch: "飲食業安全", planned: 1, title: "廚房排氣管道、切肉機與防滑" },
+            { cat: "Clinical Background", ch: "貨物搬運安全", planned: 1, title: "物流及貨物搬運人體工學" },
+            { cat: "Clinical Background", ch: "密閉空間工作安全", planned: 2, title: "密閉空間工作安全 (Cap. 59AE)" },
+            { cat: "Clinical Background", ch: "燒焊操作安全", planned: 2, title: "氣體焊接與回火防止器" },
+            { cat: "Clinical Background", ch: "燒焊操作安全", planned: 2, title: "電弧焊防觸電與護眼濾光號數" },
+            { cat: "Clinical Background", ch: "化學品安全", planned: 3, title: "GHS 危害象形圖與 SDS 16 項" },
+            { cat: "Clinical Background", ch: "化學品安全", planned: 3, title: "常見毒氣特性 (CO/H2S/Cl2)" },
+            { cat: "Clinical Background", ch: "化學品安全", planned: 3, title: "化學品儲存隔絕與洩漏應變" },
+            { cat: "Clinical Background", ch: "職業安全約章及職安局資訊", planned: 1, title: "職業安全約章與委員會" },
+            { cat: "Clinical Background", ch: "國家及澳門特別行政區法例", planned: 2, title: "內地安全生產法三同時及澳門法規" },
+
+            // Engineering, Site Work, and Administration (章節 4, 5, 6, 7, 8, 10, 11, 16, 17, 18)
+            { cat: "Engineering, Site Work, and Administration", ch: "職安健法例及資料", planned: 2, title: "Cap. 59 vs 509 法例體系與呈報期限" },
+            { cat: "Engineering, Site Work, and Administration", ch: "工場整理及安全管理", planned: 1, title: "5S 工場管理全拆解" },
+            { cat: "Engineering, Site Work, and Administration", ch: "工場整理及安全管理", planned: 1, title: "安全管理制度 14 元素與政策檢討" },
+            { cat: "Engineering, Site Work, and Administration", ch: "個人防護裝備", planned: 1, title: "個人防護裝備規格 (PPE)" },
+            { cat: "Engineering, Site Work, and Administration", ch: "消防安全", planned: 2, title: "滅火原理與滅火筒選用矩陣" },
+            { cat: "Engineering, Site Work, and Administration", ch: "消防安全", planned: 2, title: "易燃液體、噴漆抽風 (5分鐘) 與閃點" },
+            { cat: "Engineering, Site Work, and Administration", ch: "電力安全", planned: 2, title: "特低壓、雙重絕緣與接地防護" },
+            { cat: "Engineering, Site Work, and Administration", ch: "電力安全", planned: 2, title: "漏電斷路器 (RCD 30mA)" },
+            { cat: "Engineering, Site Work, and Administration", ch: "機械操作安全", planned: 2, title: "機械防護罩與急停裝置" },
+            { cat: "Engineering, Site Work, and Administration", ch: "機械操作安全", planned: 2, title: "叉式起重車與負載中心" },
+            { cat: "Engineering, Site Work, and Administration", ch: "建造業安全", planned: 2, title: "竹棚架與工作平台安全法規" },
+            { cat: "Engineering, Site Work, and Administration", ch: "建造業安全", planned: 2, title: "工作台雙重護欄、底護板與防墮網" },
+            { cat: "Engineering, Site Work, and Administration", ch: "裝修維修工作安全", planned: 1, title: "吊棚狗臂架與外牆維修安全" },
+            { cat: "Engineering, Site Work, and Administration", ch: "梯具及工作台安全", planned: 1, title: "梯具三點接觸與功夫凳合規使用" },
+            { cat: "Engineering, Site Work, and Administration", ch: "安全吊運", planned: 1, title: "起重機械與吊運安全 (Cap. 59J)" }
         ];
 
+        // 溫習卡保底資料庫 (已轉換為 2 大分類)
         const FALLBACK_STUDY_CARDS = [
             {
                 id: "card_5s",
-                category: "法例與健康",
-                chapter: "工場整理",
+                category: "Engineering, Site Work, and Administration",
+                chapter: "工場整理及安全管理",
                 title: "5S 工場管理全拆解",
-                badge: "工場整理",
+                badge: "5S 管理",
                 goldenRule: "5S 源自日本，核心邏輯由「物 (整理/存放)」到「制度 (清潔/標準)」再到「人 (修養)」。",
                 cheatSheet: [
                     { term: "1S 整理 (Seiri)", desc: "把要與不要的東西清楚分別出來，丟棄不要的 (騰出空間)" },
@@ -398,10 +415,10 @@
             },
             {
                 id: "card_scaffold",
-                category: "建造與機械",
+                category: "Engineering, Site Work, and Administration",
                 chapter: "建造業安全",
                 title: "竹棚架與工作平台安全法規",
-                badge: "高空與棚架",
+                badge: "高空棚架",
                 goldenRule: "高處工作首選具備雙重護欄與踢腳板的安全工作台；竹棚搭拆必須在合資格人士直接監督下進行。",
                 cheatSheet: [
                     { term: "合資格人士 (CP)", desc: "具備 10 年或以上竹棚架實際工作經驗 (監督搭拆)" },
@@ -421,8 +438,8 @@
             },
             {
                 id: "card_confined_space",
-                category: "法例與健康",
-                chapter: "職安健法例及資料",
+                category: "Clinical Background",
+                chapter: "密閉空間工作安全",
                 title: "密閉空間工作安全 (Cap. 59AE)",
                 badge: "密閉空間",
                 goldenRule: "非經合資格人士進行危險評估並獲東主簽發「許可工作證明書」，任何人不得進入密閉空間。",
@@ -444,7 +461,7 @@
             },
             {
                 id: "card_crane_lifting",
-                category: "建造與機械",
+                category: "Engineering, Site Work, and Administration",
                 chapter: "安全吊運",
                 title: "起重機械與吊運安全 (Cap. 59J)",
                 badge: "起重吊運",
@@ -492,10 +509,10 @@
         let displayedHistoryList = [];
         let currentSessionLog = [];
 
+        // 兩大維度結果記錄
         let categoryResults = {
-            "法例與健康": { correct: 0, total: 0 },
-            "建造與機械": { correct: 0, total: 0 },
-            "化學與消防": { correct: 0, total: 0 }
+            "Clinical Background": { correct: 0, total: 0 },
+            "Engineering, Site Work, and Administration": { correct: 0, total: 0 }
         };
 
         const seedQuestions = [
@@ -503,7 +520,7 @@
                 id: "2026_1.1", 
                 year: TARGET_YEAR, 
                 num: "1.1", 
-                cat: "法例與健康", 
+                cat: "Clinical Background", 
                 chapter: "體力處理操作", 
                 q: "工友搬運重物時，應依從下列哪一項做法才正確？", 
                 options: ["採用搬運姿勢應盡量保持背部挺直", "盡量搬多一些，快點完成工作減少意外機會", "盡量將物件遠離身體"], 
@@ -516,7 +533,7 @@
                 id: "2026_4.1",
                 year: TARGET_YEAR,
                 num: "4.1",
-                cat: "建造與機械",
+                cat: "Engineering, Site Work, and Administration",
                 chapter: "建造業安全",
                 q: "若需在 2 米或以上高處工作，首選的安全設備是？",
                 options: ["防墮網", "合規格的工作台", "安全帶"],
@@ -570,9 +587,17 @@
             const traps = String(row.traps || row.常見陷阱 || '').split('\n').map(t => t.replace(/^[•\-\*]\s*/, '').trim()).filter(Boolean);
             const keywords = String(row.relatedKeywords || row.關聯關鍵字 || '').split(/[,，]/).map(k => k.trim()).filter(Boolean);
 
+            // 歸納分類為兩大範疇
+            let cat = String(row.category || row.三大範疇 || row.分類 || '').trim();
+            if (cat.includes("Engineering") || cat.includes("Site Work") || cat.includes("Administration") || cat.includes("建造") || cat.includes("機械")) {
+                cat = "Engineering, Site Work, and Administration";
+            } else {
+                cat = "Clinical Background";
+            }
+
             return {
                 id: String(row.id || `card_${Date.now()}`),
-                category: String(row.category || row.三大範疇 || '法例與健康').trim(),
+                category: cat,
                 chapter: String(row.chapter || row.章節名稱 || '').trim(),
                 badge: String(row.badge || row.章節簡稱 || row.chapter || '考點').trim(),
                 title: String(row.title || row.卡片標題 || '').trim(),
@@ -627,11 +652,13 @@
                     if (masteredMap[c.id]) masteredInCat++;
                 });
 
+                const shortName = cat === "Clinical Background" ? "Clinical (臨床/健康)" : "Eng & Admin (工程/行政)";
+
                 return `
-                    <button onclick="selectCurriculumMajorCategory('${cat}')" class="py-2 px-1 rounded-xl border text-center transition ${
+                    <button onclick="selectCurriculumMajorCategory('${cat}')" class="py-2 px-1.5 rounded-xl border text-center transition ${
                         isSelected ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm ring-2 ring-indigo-400/30' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                     }">
-                        <span class="block text-[11px] font-black truncate">${cat}</span>
+                        <span class="block text-[11px] font-black truncate">${shortName}</span>
                         <span class="block text-[10px] mt-0.5 font-bold ${isSelected ? 'text-indigo-100' : 'text-slate-400'}">${masteredInCat}/${itemsInCat.length} 卡</span>
                     </button>
                 `;
@@ -651,7 +678,7 @@
                 }
             });
 
-            document.getElementById('current-category-title').innerText = selectedCurriculumCat;
+            document.getElementById('current-category-title').innerText = selectedCurriculumCat === "Clinical Background" ? "Clinical Background" : "Engineering & Administration";
             const madeInCat = studyCardsPool.filter(c => c.category === selectedCurriculumCat).length;
             document.getElementById('current-category-summary').innerText = `${madeInCat}/${itemsInSelectedCat.length} 張已就緒`;
 
@@ -691,7 +718,7 @@
             }
             chapterContainer.innerHTML = chapterHtml;
 
-            document.getElementById('current-cards-view-title').innerText = selectedCurriculumChapter === 'ALL' ? selectedCurriculumCat : selectedCurriculumChapter;
+            document.getElementById('current-cards-view-title').innerText = selectedCurriculumChapter === 'ALL' ? (selectedCurriculumCat === "Clinical Background" ? "Clinical 總覽" : "Eng & Admin 總覽") : selectedCurriculumChapter;
 
             const availableCards = studyCardsPool.filter(c => (c.category === selectedCurriculumCat) && (selectedCurriculumChapter === 'ALL' || c.chapter === selectedCurriculumChapter));
             const pendingPlanItems = itemsInSelectedCat.filter(item => (selectedCurriculumChapter === 'ALL' || item.ch === selectedCurriculumChapter) && !studyCardsPool.some(c => c.category === item.cat && c.chapter === item.ch && c.title === item.title.replace(' (待製作)', '')));
@@ -790,7 +817,7 @@
             `).join('');
 
             const fullName = getMemberName(selectedMember);
-            document.getElementById('current-user-banner').textContent = `出戰成員: ${fullName} • 2026 專項`;
+            document.getElementById('current-user-banner').textContent = `出戰隊員: ${fullName} • 2026 專項`;
             document.getElementById('selected-member-label').textContent = `已選擇: ${fullName}`;
             updateMasteryUI();
         }
@@ -840,9 +867,9 @@
             filtered.forEach(q => {
                 if (map[String(q.id)]) { delete map[String(q.id)]; removedCount++; }
             });
-            if (removedCount === 0) return showToast(`成員 ${fullName} 在目前範圍尚未有掌握題數`);
+            if (removedCount === 0) return showToast(`隊員 ${fullName} 在目前範圍尚未有掌握題數`);
             saveMasteredMap(selectedMember, map);
-            showToast(`已重設成員 ${fullName} 於此範圍的 ${removedCount} 題進度`);
+            showToast(`已重設隊員 ${fullName} 於此範圍的 ${removedCount} 題進度`);
         }
 
         function updateMasteryUI() {
@@ -854,14 +881,14 @@
             filteredPool.forEach(q => { if (map[String(q.id)]) masteredCount++; });
 
             const pct = totalCount === 0 ? 0 : Math.round((masteredCount / totalCount) * 100);
-            document.getElementById('mastery-user-title').textContent = `${fullName} 通關進度 (2026 專屬)`;
+            document.getElementById('mastery-user-title').textContent = `${fullName} 通關進度`;
             document.getElementById('mastery-count-text').textContent = `${masteredCount} / ${totalCount} 題 (${pct}%)`;
             document.getElementById('mastery-progress-bar').style.width = `${pct}%`;
             document.getElementById('year-pool-count-tag').textContent = `2026 題庫共 ${totalCount} 題`;
 
             const remaining = Math.max(0, totalCount - masteredCount);
             document.getElementById('mastery-pool-info').textContent = (totalCount > 0 && remaining === 0)
-                ? `🎉 恭喜！${fullName} 已完全通關 2026 題庫全部題目！`
+                ? `🎉 恭喜！${fullName} 已完全通關此範圍題目！`
                 : `未掌握剩餘：${remaining} 題（答錯／靠估自動重出）`;
         }
 
@@ -886,7 +913,7 @@
             const sourceLabel = document.getElementById('pool-source-label');
             const detailLabel = document.getElementById('pool-detail-label');
             const countBadge = document.getElementById('pool-count-badge');
-            const CACHE_KEY = 'oshc_cached_questions_2026_v1';
+            const CACHE_KEY = 'oshc_cached_questions_2026_v2';
 
             if (!forceRefresh) {
                 const localCached = localStorage.getItem(CACHE_KEY);
@@ -935,6 +962,7 @@
             updateMasteryUI();
         }
 
+        // 解析 Google Sheet 題目（精確讀取 Column K / 分類）
         function parseSheetQuestion(r, idx) {
             const getVal = (keys) => {
                 for (let target of keys) {
@@ -964,8 +992,27 @@
 
             const num = getVal(['題號', 'Num']) || `${idx + 1}`;
             const chapter = getVal(['章節名稱', '章節', 'Chapter']) || '';
-            const rawCat = getVal(['三大範疇', '範疇', 'Category']);
-            const cat = CATEGORIES.includes(rawCat) ? rawCat : "法例與健康";
+
+            // 讀取 Column K「分類」，並容錯判定
+            let rawCat = getVal(['分類', 'Category', '類別', '範疇', '三大範疇']);
+            let cat = "Clinical Background";
+
+            if (rawCat.includes("Engineering") || rawCat.includes("Site Work") || rawCat.includes("Administration")) {
+                cat = "Engineering, Site Work, and Administration";
+            } else if (rawCat.includes("Clinical")) {
+                cat = "Clinical Background";
+            } else {
+                // 若 Column K 未填寫，根據章節編號判定：
+                // 臨床醫療類 (1, 2, 3, 9, 12, 13, 14, 15, 19, 20)
+                const clinChapters = ["1", "2", "3", "9", "12", "13", "14", "15", "19", "20"];
+                const chNum = String(getVal(['章節編號', 'ChapterNum']) || String(num).split('.')[0]).trim();
+                if (clinChapters.includes(chNum)) {
+                    cat = "Clinical Background";
+                } else {
+                    cat = "Engineering, Site Work, and Administration";
+                }
+            }
+
             const customHint = getVal(['提示', 'Hint']);
             const ansLettersStr = ansIndices.map(i => ['A', 'B', 'C', 'D', 'E'][i]).join(', ');
 
@@ -1013,7 +1060,10 @@
             currentIndex = 0;
             isSubmitting = false;
             currentSessionLog = [];
-            categoryResults = { "法例與健康": { correct: 0, total: 0 }, "建造與機械": { correct: 0, total: 0 }, "化學與消防": { correct: 0, total: 0 } };
+            categoryResults = { 
+                "Clinical Background": { correct: 0, total: 0 }, 
+                "Engineering, Site Work, and Administration": { correct: 0, total: 0 } 
+            };
             document.getElementById('quiz-user-tag').textContent = userTagText;
         }
 
@@ -1028,12 +1078,12 @@
             let eligiblePool = filteredPool.filter(q => !masteredMap[String(q.id)]);
 
             if (eligiblePool.length === 0) {
-                showToast(`🏆 ${fullName} 已掌握 2026 題庫所有題目！進入全題庫複習模式。`);
+                showToast(`🏆 ${fullName} 已掌握此範圍所有題目！進入全範圍複習模式。`);
                 eligiblePool = [...filteredPool];
             }
 
             currentQuiz = [...eligiblePool].sort(() => 0.5 - Math.random()).slice(0, Math.min(quizLen, eligiblePool.length));
-            resetQuizState(`成員: ${fullName}`);
+            resetQuizState(`隊員: ${fullName}`);
             switchView('quiz');
             renderQuestion();
         }
@@ -1072,7 +1122,7 @@
             document.getElementById('ai-hint-text').textContent = qData.hint || `（此為 2026 年官方考題，請根據章節「${qData.chapter || qData.cat}」審題作答）`;
 
             document.getElementById('quiz-progress').textContent = `第 ${currentIndex + 1} / ${currentQuiz.length} 題`;
-            document.getElementById('quiz-category').textContent = qData.cat;
+            document.getElementById('quiz-category').textContent = qData.cat === "Clinical Background" ? "Clinical" : "Eng & Admin";
             document.getElementById('quiz-chapter-tag').textContent = qData.chapter ? `章節：${qData.chapter}` : `題號：${qData.num}`;
 
             const typeBadge = document.getElementById('quiz-type-badge');
@@ -1288,7 +1338,7 @@
                 <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs space-y-1.5">
                     <div class="flex justify-between items-center">
                         <span class="font-black text-blue-900 bg-blue-100 px-2 py-0.5 rounded text-[10px]">2026年 • 題號 ${escapeHTML(q.num)}</span>
-                        <span class="text-[10px] text-gray-500 font-bold">${escapeHTML(q.cat)} (${escapeHTML(q.chapter)})</span>
+                        <span class="text-[10px] text-gray-500 font-bold">${escapeHTML(q.cat === "Clinical Background" ? "Clinical" : "Eng & Admin")} (${escapeHTML(q.chapter)})</span>
                     </div>
                     <p class="font-bold text-slate-900 leading-relaxed">${escapeHTML(q.q)}</p>
                     <p class="text-green-800 font-bold bg-green-50 border border-green-200 p-2 rounded-lg">✅ 正解：${q.ans.map(i => `${letters[i]}. ${escapeHTML(q.options[i] || '')}`).join(' ／ ')}</p>
@@ -1298,16 +1348,19 @@
         }
 
         async function saveSessionToCloud() {
+            const clinC = categoryResults["Clinical Background"]?.correct || 0;
+            const clinT = categoryResults["Clinical Background"]?.total || 0;
+            const engC = categoryResults["Engineering, Site Work, and Administration"]?.correct || 0;
+            const engT = categoryResults["Engineering, Site Work, and Administration"]?.total || 0;
+
             const payload = {
                 "token": CLOUD_CONFIG.apiToken,
                 "User": selectedMember,
                 "YearMode": TARGET_YEAR,
-                "Law_C": categoryResults["法例與健康"]?.correct || 0,
-                "Law_T": categoryResults["法例與健康"]?.total || 0,
-                "Mech_C": categoryResults["建造與機械"]?.correct || 0,
-                "Mech_T": categoryResults["建造與機械"]?.total || 0,
-                "Chem_C": categoryResults["化學與消防"]?.correct || 0,
-                "Chem_T": categoryResults["化學與消防"]?.total || 0,
+                "Clin_C": clinC,
+                "Clin_T": clinT,
+                "Eng_C": engC,
+                "Eng_T": engT,
                 "Date": new Date().toISOString(),
                 "SessionDetails": currentSessionLog
             };
@@ -1318,7 +1371,12 @@
 
             if (!CLOUD_CONFIG.apiURL) return showToast("成績已保存在手機本地");
             try {
-                await fetch(CLOUD_CONFIG.apiURL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) });
+                await fetch(CLOUD_CONFIG.apiURL, { 
+                    method: 'POST', 
+                    mode: 'no-cors', 
+                    headers: { 'Content-Type': 'text/plain' }, 
+                    body: JSON.stringify(payload) 
+                });
                 showToast("☁️ 成績已安全同步至 Google Sheet！");
             } catch (err) {
                 showToast("⚠️ 雲端連線失敗，已存入手機本地。");
@@ -1360,7 +1418,10 @@
             document.getElementById('history-records-count').textContent = `共 ${list.length} 筆`;
 
             let userCounts = { P: 0, S: 0, T: 0, J: 0, M: 0 };
-            let agg = { "法例與健康": { c: 0, t: 0 }, "建造與機械": { c: 0, t: 0 }, "化學與消防": { c: 0, t: 0 } };
+            let agg = { 
+                "Clinical Background": { c: 0, t: 0 }, 
+                "Engineering, Site Work, and Administration": { c: 0, t: 0 } 
+            };
             let grandC = 0, grandT = 0;
 
             cachedRecords.forEach(r => {
@@ -1369,13 +1430,20 @@
             });
 
             list.forEach(r => {
-                const lC = Number(r.Law_C) || 0, lT = Number(r.Law_T) || 0;
-                const mC = Number(r.Mech_C) || 0, mT = Number(r.Mech_T) || 0;
-                const cC = Number(r.Chem_C) || 0, cT = Number(r.Chem_T) || 0;
-                agg["法例與健康"].c += lC; agg["法例與健康"].t += lT;
-                agg["建造與機械"].c += mC; agg["建造與機械"].t += mT;
-                agg["化學與消防"].c += cC; agg["化學與消防"].t += cT;
-                grandC += (lC + mC + cC); grandT += (lT + mT + cT);
+                // 讀取新欄位 Clin / Eng，並向下相容舊版 Law / Mech / Chem
+                const clinC = Number(r.Clin_C !== undefined ? r.Clin_C : (r.Law_C || 0));
+                const clinT = Number(r.Clin_T !== undefined ? r.Clin_T : (r.Law_T || 0));
+                
+                const engC = Number(r.Eng_C !== undefined ? r.Eng_C : ((Number(r.Mech_C) || 0) + (Number(r.Chem_C) || 0)));
+                const engT = Number(r.Eng_T !== undefined ? r.Eng_T : ((Number(r.Mech_T) || 0) + (Number(r.Chem_T) || 0)));
+
+                agg["Clinical Background"].c += clinC;
+                agg["Clinical Background"].t += clinT;
+                agg["Engineering, Site Work, and Administration"].c += engC;
+                agg["Engineering, Site Work, and Administration"].t += engT;
+
+                grandC += (clinC + engC);
+                grandT += (clinT + engT);
             });
 
             document.getElementById('dash-total-accuracy').textContent = `${grandT === 0 ? 0 : Math.round((grandC / grandT) * 100)}%`;
@@ -1390,11 +1458,12 @@
                 const c = agg[cat].c, t = agg[cat].t;
                 const pct = t === 0 ? 0 : Math.round((c / t) * 100);
                 const color = pct >= 75 ? 'bg-green-500' : pct >= 50 ? 'bg-amber-500' : 'bg-red-500';
+                const label = cat === "Clinical Background" ? "Clinical Background (臨床 / 健康)" : "Engineering, Site Work, and Administration (工程 / 實地 / 行政)";
                 return `
                     <div class="p-3 border border-slate-100 rounded-xl bg-slate-50 text-xs">
                         <div class="flex justify-between font-bold mb-1.5">
-                            <span>${escapeHTML(cat)}</span>
-                            <span class="${pct >= 75 ? 'text-green-600' : pct >= 50 ? 'text-amber-600' : 'text-red-600'}">${pct}% (${c}/${t}題)</span>
+                            <span class="truncate mr-2">${escapeHTML(label)}</span>
+                            <span class="${pct >= 75 ? 'text-green-600' : pct >= 50 ? 'text-amber-600' : 'text-red-600'} flex-shrink-0">${pct}% (${c}/${t}題)</span>
                         </div>
                         <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
                             <div class="${color} h-1.5 rounded-full category-bar" style="width: ${pct}%"></div>
@@ -1412,8 +1481,13 @@
             hBox.innerHTML = displayedHistoryList.map((r, idx) => {
                 const u = String(r.User || r.user || "P").toUpperCase();
                 const uName = escapeHTML(getMemberName(u));
-                const totalC = (Number(r.Law_C) || 0) + (Number(r.Mech_C) || 0) + (Number(r.Chem_C) || 0);
-                const totalT = (Number(r.Law_T) || 0) + (Number(r.Mech_T) || 0) + (Number(r.Chem_T) || 0);
+                const clinC = Number(r.Clin_C !== undefined ? r.Clin_C : (r.Law_C || 0));
+                const clinT = Number(r.Clin_T !== undefined ? r.Clin_T : (r.Law_T || 0));
+                const engC = Number(r.Eng_C !== undefined ? r.Eng_C : ((Number(r.Mech_C) || 0) + (Number(r.Chem_C) || 0)));
+                const engT = Number(r.Eng_T !== undefined ? r.Eng_T : ((Number(r.Mech_T) || 0) + (Number(r.Chem_T) || 0)));
+                
+                const totalC = clinC + engC;
+                const totalT = clinT + engT;
                 const pct = totalT === 0 ? 0 : Math.round((totalC / totalT) * 100);
                 const d = r.Date ? new Date(r.Date).toLocaleString('zh-HK', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '剛剛';
                 return `
@@ -1505,8 +1579,12 @@
             if (!r) return;
             const u = String(r.User || r.user || "P").toUpperCase();
             const uName = getMemberName(u);
-            const totalC = (Number(r.Law_C) || 0) + (Number(r.Mech_C) || 0) + (Number(r.Chem_C) || 0);
-            const totalT = (Number(r.Law_T) || 0) + (Number(r.Mech_T) || 0) + (Number(r.Chem_T) || 0);
+            const clinC = Number(r.Clin_C !== undefined ? r.Clin_C : (r.Law_C || 0));
+            const clinT = Number(r.Clin_T !== undefined ? r.Clin_T : (r.Law_T || 0));
+            const engC = Number(r.Eng_C !== undefined ? r.Eng_C : ((Number(r.Mech_C) || 0) + (Number(r.Chem_C) || 0)));
+            const engT = Number(r.Eng_T !== undefined ? r.Eng_T : ((Number(r.Mech_T) || 0) + (Number(r.Chem_T) || 0)));
+            const totalC = clinC + engC;
+            const totalT = clinT + engT;
             const d = r.Date ? new Date(r.Date).toLocaleString('zh-HK', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '剛剛';
 
             let details = r.SessionDetails || [];
@@ -1514,7 +1592,7 @@
                 try { details = JSON.parse(details.startsWith("'") ? details.slice(1) : details); } catch (e) { details = []; }
             }
 
-            document.getElementById('modal-detail-title').textContent = `出戰成員 [${escapeHTML(uName)}] 2026 挑戰明細`;
+            document.getElementById('modal-detail-title').textContent = `出戰隊員 [${escapeHTML(uName)}] 2026 挑戰明細`;
             document.getElementById('modal-detail-subtitle').textContent = `時間：${d} | 得分：${totalC}/${totalT}`;
             
             const content = document.getElementById('modal-detail-content');
@@ -1525,7 +1603,7 @@
                 content.innerHTML = details.map((item, i) => `
                     <div class="p-2.5 rounded-xl border ${item.isCorrect ? (item.isGuessed ? 'border-amber-200 bg-amber-50/40' : 'border-green-100 bg-green-50/40') : 'border-red-100 bg-red-50/40'} text-xs space-y-1">
                         <div class="flex justify-between items-center">
-                            <span class="font-bold text-slate-700">第 ${i + 1} 題 (2026 • ${escapeHTML(item.cat)})</span>
+                            <span class="font-bold text-slate-700">第 ${i + 1} 題 (2026 • ${escapeHTML(item.cat === "Clinical Background" ? "Clinical" : "Eng & Admin")})</span>
                             <div class="flex items-center gap-1">
                                 ${item.isGuessed ? '<span class="text-[9px] bg-amber-100 text-amber-800 font-bold px-1 rounded">靠估</span>' : ''}
                                 <span class="font-bold ${item.isCorrect ? 'text-green-700' : 'text-red-700'}">${item.isCorrect ? '✅ 答對' : '❌ 答錯'}</span>
