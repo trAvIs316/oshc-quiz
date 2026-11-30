@@ -66,7 +66,7 @@
                 <div class="grid grid-cols-5 gap-1.5" id="user-selector"></div>
             </div>
 
-            <!-- 專項範疇 (2 大分類) 與模擬設定 -->
+            <!-- 專項範疇 (2 大分類) 與設定 -->
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
                 <div class="flex justify-between items-center">
                     <label class="text-xs font-bold text-gray-700">2. 專業分類與設定</label>
@@ -126,7 +126,7 @@
             </button>
         </div>
 
-        <!-- 2. 學習卡大綱與秘笈庫 (2 大分類) -->
+        <!-- 2. 溫習卡大綱與秘笈庫 (2 大分類) -->
         <div id="view-cards" class="hidden flex-col bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
             <div class="flex justify-between items-start border-b pb-2.5">
                 <div>
@@ -351,8 +351,6 @@
         let selectedCurriculumChapter = "ALL";
 
         // 溫習卡規劃大綱 (已全面轉換為 2 大分類)
-        // 臨床醫療類 (Clinical): 1, 2, 3, 9, 12, 13, 14, 15, 19, 20
-        // 工程實地與行政類 (Eng & Admin): 4, 5, 6, 7, 8, 10, 11, 16, 17, 18
         const CURRICULUM_PLAN = [
             // Clinical Background (章節 1, 2, 3, 9, 12, 13, 14, 15, 19, 20)
             { cat: "Clinical Background", ch: "體力處理操作", planned: 1, title: "體力處理操作與人體工學原則" },
@@ -587,7 +585,6 @@
             const traps = String(row.traps || row.常見陷阱 || '').split('\n').map(t => t.replace(/^[•\-\*]\s*/, '').trim()).filter(Boolean);
             const keywords = String(row.relatedKeywords || row.關聯關鍵字 || '').split(/[,，]/).map(k => k.trim()).filter(Boolean);
 
-            // 歸納分類為兩大範疇
             let cat = String(row.category || row.三大範疇 || row.分類 || '').trim();
             if (cat.includes("Engineering") || cat.includes("Site Work") || cat.includes("Administration") || cat.includes("建造") || cat.includes("機械")) {
                 cat = "Engineering, Site Work, and Administration";
@@ -1430,7 +1427,6 @@
             });
 
             list.forEach(r => {
-                // 讀取新欄位 Clin / Eng，並向下相容舊版 Law / Mech / Chem
                 const clinC = Number(r.Clin_C !== undefined ? r.Clin_C : (r.Law_C || 0));
                 const clinT = Number(r.Clin_T !== undefined ? r.Clin_T : (r.Law_T || 0));
                 
